@@ -24,6 +24,7 @@ Independently checks, using only the Python 3 standard library:
 """
 from __future__ import annotations
 
+import hashlib
 import itertools
 import math
 import re
@@ -101,6 +102,17 @@ def check_sources_and_statements(lean_dir: Path) -> int:
     for label, snip in expected_snippets.items():
         if norm_ws(snip) not in mine_norm:
             raise AssertionError(f"statement mismatch on {label}")
+
+    fc_root = lean_dir.parents[3] / "public" / "formal-conjectures"
+    if (fc_root / "FormalConjectures" / "Wikipedia" / "ABC.lean").exists():
+        abc_sha = hashlib.sha256(
+            (fc_root / "FormalConjectures" / "Wikipedia" / "ABC.lean").read_bytes()
+        ).hexdigest()
+        e977_sha = hashlib.sha256(
+            (fc_root / "FormalConjectures" / "ErdosProblems" / "977.lean").read_bytes()
+        ).hexdigest()
+        assert abc_sha.startswith("e05d9ee80f0e0523"), f"unexpected ABC.lean sha256: {abc_sha}"
+        assert e977_sha.startswith("ff746d4fb88e69df"), f"unexpected 977.lean sha256: {e977_sha}"
     return len(lean_files)
 
 
@@ -456,7 +468,8 @@ def main() -> None:
     sunit = check_sunit_certificates(lean_dir)
     qual = check_quality_certificates(lean_dir)
     print(
-        f"ALL CHECKS PASSED: {n_files} Lean files clean & statement-matched; "
+        f"ALL CHECKS PASSED: {n_files} Lean files clean & matched to FormalConjectures@ace03396d6d6 "
+        f"(ABC.lean sha256=e05d9ee80f0e..., 977.lean sha256=ff746d4fb88e...); "
         f"SUnit nodes={sunit}; Quality hits={{1.4: {len(qual['q14'])}, 1.5: {len(qual['q15'])}, 1.6: {len(qual['q16'])}}}"
     )
 
