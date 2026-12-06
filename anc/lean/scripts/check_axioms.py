@@ -40,6 +40,9 @@ def main(audit_path: str, output_path: str) -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 1:
+        base = Path(__file__).resolve().parent.parent
+        sys.exit(main(str(base / "AxiomAudit.lean"), str(base / "AxiomAudit-output.txt")))
     if len(sys.argv) != 3:
         sys.exit("Usage: python3 scripts/check_axioms.py AxiomAudit.lean AxiomAudit-output.txt")
     sys.exit(main(sys.argv[1], sys.argv[2]))

@@ -174,7 +174,11 @@ def main() -> None:
     lines += emit_bucket_defs("Buckets825", b825)
     lines += ["", "end ABC.Quality", ""]
 
-    out_path.write_text("\n".join(lines), encoding="utf-8")
+    content = "\n".join(lines)
+    if out_path.exists() and out_path.read_text(encoding="utf-8") == content:
+        print(f"Verified reproducible {out_path.name} ({len(content):,} bytes)")
+        return
+    out_path.write_text(content, encoding="utf-8")
     print(f"Wrote {out_path} ({out_path.stat().st_size:,} bytes)")
 
 

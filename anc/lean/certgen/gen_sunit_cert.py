@@ -445,7 +445,10 @@ def generate_all(out_dir: pathlib.Path):
         "-/\n\n"
         "namespace ABC.SUnit\n\n"
     )
-    (out_dir / "SUnitData.lean").write_text(header + "\n\n".join(data_chunks) + "\n\nend ABC.SUnit\n")
+    sunit_data_txt = header + "\n\n".join(data_chunks) + "\n\nend ABC.SUnit\n"
+    sunit_data_path = out_dir / "SUnitData.lean"
+    if not (sunit_data_path.exists() and sunit_data_path.read_text(encoding="utf-8") == sunit_data_txt):
+        sunit_data_path.write_text(sunit_data_txt, encoding="utf-8")
 
     # Write 4 parallel shard modules SUnit2357Shard0..3.lean so Lake checks them across 4 CPU cores!
     fuel = max_d4 + 2
@@ -474,7 +477,10 @@ def generate_all(out_dir: pathlib.Path):
             "end ABC.SUnit",
             "",
         ]
-        (out_dir / f"SUnit2357Shard{x}.lean").write_text("\n".join(lines))
+        shard_txt = "\n".join(lines)
+        shard_path = out_dir / f"SUnit2357Shard{x}.lean"
+        if not (shard_path.exists() and shard_path.read_text(encoding="utf-8") == shard_txt):
+            shard_path.write_text(shard_txt, encoding="utf-8")
 
 
 if __name__ == "__main__":
