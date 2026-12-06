@@ -1,0 +1,2 @@
+$ python3 anc/verify_abc_suite.py
+ALL CHECKS PASSED: 21 Lean files clean & statement-matched; SUnit nodes={'S23': 47, 'S235': 3265, 'S2357': 87633}; Quality hits={1.4: 6, 1.5: 2, 1.6: 1}

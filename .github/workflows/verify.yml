@@ -1,0 +1,33 @@
+name: verify
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_lean_build:
+        description: "Run full Mathlib + 8-shard Lean 4.35.0 kernel build"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  verify-certificates-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run disjoint S-unit, quality-pigeonhole, and statement-parity verifier
+        run: python3 anc/verify_abc_suite.py
+      - name: Check 42-theorem Lean axiom audit log
+        run: |
+          python3 anc/lean/scripts/check_axioms.py anc/lean/AxiomAudit.lean anc/lean/AxiomAudit-output.txt
+          ! grep -E "sorryAx|ofReduceBool|trustCompiler" anc/lean/AxiomAudit-output.txt
+      - name: Full Lean 4.35.0 + Mathlib kernel build (on demand)
+        if: ${{ inputs.full_lean_build == true }}
+        working-directory: anc/lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build
