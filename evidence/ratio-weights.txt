@@ -1,0 +1,2 @@
+4 primes. Multiplicities by h [(0, 159), (1, 25), (2, 4)] W 225 < 256
+5 primes. Multiplicities by h [(0, 509), (1, 56), (2, 4)] W 637 < 4096

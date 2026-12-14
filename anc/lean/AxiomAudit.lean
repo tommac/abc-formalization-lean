@@ -1,3 +1,4 @@
+import InfiniteSupport
 import EquivalencesAndConsequences
 import EpsilonZeroCounterexamples
 import SUnitCertificates
@@ -52,3 +53,13 @@ import QualityCertificates
 #print axioms ABC.Quality.abc_quality_gt_3_2_le_1000000_iff
 #print axioms ABC.Quality.abc_quality_gt_8_5_le_10000000_le_iff
 #print axioms ABC.Quality.abc_quality_gt_8_5_le_10000000_iff
+
+-- Part 5: all-height congruence detection and transfer
+#print axioms ABC.SUnit.detect_sound
+#print axioms ABC.SUnit.validated
+#print axioms ABC.SUnit.detects2357
+#print axioms ABC.SUnit.stripOutside
+#print axioms ABC.SUnit.transfer
+#print axioms ABC.SUnit.extended2357_iff
+#print axioms ABC.SUnit.infinite_chain
+#print axioms ABC.SUnit.exists_infinite2357

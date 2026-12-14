@@ -1,0 +1,55 @@
+⚠ [2918/2933] Built SUnitCore (1.6s)
+warning: SUnitCore.lean: imports `Mathlib.Data.Nat.Prime.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: SUnitCore.lean: imports `Mathlib.Data.Nat.Factorization.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: SUnitCore.lean: imports `Mathlib.Data.Nat.ModEq` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: SUnitCore.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: SUnitCore.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [2919/2933] Built SUnitData (1.0s)
+⚠ [2920/2933] Built EquivalencesAndConsequences (3.7s)
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Analysis.SpecialFunctions.Pow.Real` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Analysis.SpecialFunctions.Log.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Data.Nat.PrimeFin` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.NumberTheory.Primorial` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Order.Filter.AtTopBot.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: EquivalencesAndConsequences.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: EquivalencesAndConsequences.lean:832:0: 'ABC.exceptionalSet_eq_qualitySet' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:833:0: 'ABC.abc_iff_lt_constant_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:834:0: 'ABC.abc_iff_quality' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:835:0: 'ABC.lt_constant_mul_iff_quality' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:836:0: 'ABC.asymptotic_flt_of_abc_one_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:837:0: 'ABC.asymptotic_flt_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:838:0: 'Erdos977.murty_wong_chebyshev_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:839:0: 'Erdos977.erdos_977_factorial_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: EquivalencesAndConsequences.lean:840:0: 'Erdos977.murty_wong_sharp_of_abc' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2921/2933] Built Detection (1.2s)
+✔ [2922/2933] Built SUnit2357Shard3 (1.1s)
+✔ [2923/2933] Built SUnit2357Shard2 (17s)
+✔ [2924/2933] Built SUnit2357Shard0 (39s)
+✔ [2925/2933] Built SUnit2357Shard1 (57s)
+✔ [2926/2933] Built Transfer (1.1s)
+✔ [2927/2933] Built DetectionShard3 (1.1s)
+✔ [2928/2933] Built DetectionShard2 (15s)
+✔ [2929/2933] Built DetectionShard1 (46s)
+ℹ [2930/2933] Built SUnitCertificates (6.7s)
+info: SUnitCertificates.lean:327:0: 'ABC.SUnit.S23_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SUnitCertificates.lean:328:0: 'ABC.SUnit.S235_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SUnitCertificates.lean:329:0: 'ABC.SUnit.S2357_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SUnitCertificates.lean:330:0: 'ABC.SUnit.abc_hits_23' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SUnitCertificates.lean:331:0: 'ABC.SUnit.abc_hits_235' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SUnitCertificates.lean:332:0: 'ABC.SUnit.abc_hits_2357' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2931/2933] Built DetectionShard0 (46s)
+⚠ [2932/2933] Built InfiniteSupport (4.1s)
+warning: InfiniteSupport.lean: imports `Mathlib.NumberTheory.PrimesCongruentOne` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (2933 jobs).
+ABC.SUnit.exists_infinite2357 (B : ℕ) :
+  ∃ T,
+    T.Infinite ∧
+      (∀ p ∈ T, Nat.Prime p ∧ max B 7 < p) ∧
+        ∀ (a b c : ℕ),
+          0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c ∧ ABC.SUnit.Supported ({2, 3, 5, 7} ∪ T) (a * b * c) ↔
+            (a, b, c) ∈ ABC.SUnit.S2357Sols
+'ABC.SUnit.exists_infinite2357' depends on axioms: [propext, Classical.choice, Quot.sound]

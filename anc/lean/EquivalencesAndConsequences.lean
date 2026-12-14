@@ -19,7 +19,7 @@ This file establishes (without `sorry` or non-standard axioms):
    - `ABC.exceptionalSet_eq_qualitySet`: for *every* `ε : ℝ`, the exceptional triple set of
      `ABC.abc` and the quality-threshold set of `ABC.abc.variants.quality` are literally identical.
    - `ABC.abc_iff_quality_at`: pointwise equivalence at every `ε : ℝ`.
-   - `ABC.abc_imp_lt_constant_mul_at` and `ABC.lt_constant_mul_half_imp_abc`: sharp quantitative
+   - `ABC.abc_imp_lt_constant_mul_at` and `ABC.lt_constant_mul_half_imp_abc`: quantitative
      bridge between the finiteness formulation and the global multiplicative constant formulation.
    - `ABC.abc_iff_lt_constant_mul`, `ABC.abc_iff_quality`, `ABC.lt_constant_mul_iff_quality`:
      full 3-way logical equivalence of the three formulations quantified over `ε > 0`.
@@ -707,7 +707,7 @@ theorem erdos_977_factorial_of_abc (habc : ABCStmt) :
   rw [le_div_iff₀ hn_pos]
   linarith
 
-/-- Full sharp constant-1 Murty–Wong theorem (2002): assuming `ABCStmt` and the upper Chebyshev
+/-- Murty–Wong bound for every coefficient below one: assuming `ABCStmt` and the upper Chebyshev
 bound `log (primorial m) ≤ (1 + o(1)) m`, for every `δ > 0` eventually
 `(1 - δ) * n * log n < P(n! + 1)`. -/
 theorem murty_wong_sharp_of_abc (habc : ABCStmt)

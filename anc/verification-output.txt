@@ -1,2 +1,15 @@
-$ python3 anc/verify_abc_suite.py
-ALL CHECKS PASSED: 21 Lean files clean & matched to FormalConjectures@ace03396d6d6 (ABC.lean sha256=e05d9ee80f0e..., 977.lean sha256=ff746d4fb88e...); SUnit nodes={'S23': 47, 'S235': 3265, 'S2357': 87633}; Quality hits={1.4: 6, 1.5: 2, 1.6: 1}
+Upstream ace03396d6d62ed2a6e6d5bf29041c0dd6790e5f pinned snapshots
+e05d9ee80f0e05233958028176323b94341eececc0defd9449b8ddeb11dbca88 FormalConjectures/Wikipedia/ABC.lean
+ff746d4fb88e69df42868e9094cde9ed5ecf0767779b25e3b9c8e5fa40706ef4 FormalConjectures/ErdosProblems/977.lean
+9bda7e76c439c23a87826867d6fe81f5399b90b389095052cb7c26c317c07923 FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+MATCH radical def radical (n : ℕ) : ℕ := n.primeFactors.prod id
+MATCH quality noncomputable def quality (a b c : ℕ) : ℝ := (c : ℝ).log / (radical <| a * b * c : ℝ).log
+MATCH maxPrimeFac def maxPrimeFac (n : ℕ) : ℕ := if n = 1 then 1 else n.primeFactorsList.getLastI
+MATCH ABCStmt ∀ (ε : ℝ), 0 < ε → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧ (radical <| a * b * c : ℝ)^(1 + ε) < c}.Finite
+MATCH ABCLtConstantMulStmt ∀ (ε : ℝ), 0 < ε → ∃ K, ∀ (a b c : ℕ), 0 < a → 0 < b → 0 < c → ({a, b, c} : Set ℕ).Pairwise Nat.Coprime → a + b = c → c < K * (radical <| a * b * c : ℝ)^(1 + ε)
+MATCH ABCQualityStmt ∀ (ε : ℝ), 0 < ε → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧ quality a b c > (1 + ε)}.Finite
+MATCH factorial conclusion only Tendsto (fun n : ℕ ↦ (Nat.maxPrimeFac (n.factorial + 1) : ℝ) / n) atTop atTop
+threshold 7 5 X 100000 canonical 2500000000 B 240 pairs 11995 stronger pairs 6122 hits [(1, 2400, 2401), (1, 4374, 4375), (3, 125, 128), (37, 32768, 32805), (343, 59049, 59392), (7168, 78125, 85293)]
+threshold 3 2 X 1000000 canonical 250000000000 B 464 pairs 46826 stronger pairs 22484 hits [(1, 4374, 4375), (343, 59049, 59392)]
+threshold 8 5 X 10000000 canonical 25000000000000 B 825 pairs 159611 stronger pairs 74764 hits [(2, 6436341, 6436343)]
+PASS 28 project files. Original S-unit tree sizes {'S23': 47, 'S235': 3265, 'S2357': 87633} quality counts {'q14': 6, 'q15': 2, 'q16': 1}

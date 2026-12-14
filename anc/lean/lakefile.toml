@@ -20,6 +20,13 @@ defaultTargets = [
   "QualityShard6",
   "QualityShard7",
   "QualityCertificates",
+  "Detection",
+  "DetectionShard0",
+  "DetectionShard1",
+  "DetectionShard2",
+  "DetectionShard3",
+  "Transfer",
+  "InfiniteSupport",
   "AxiomAudit"
 ]
 
@@ -90,3 +97,24 @@ name = "QualityCertificates"
 
 [[lean_lib]]
 name = "AxiomAudit"
+
+[[lean_lib]]
+name = "Detection"
+
+[[lean_lib]]
+name = "DetectionShard0"
+
+[[lean_lib]]
+name = "DetectionShard1"
+
+[[lean_lib]]
+name = "DetectionShard2"
+
+[[lean_lib]]
+name = "DetectionShard3"
+
+[[lean_lib]]
+name = "Transfer"
+
+[[lean_lib]]
+name = "InfiniteSupport"

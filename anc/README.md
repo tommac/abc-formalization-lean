@@ -1,19 +1,21 @@
-# Ancillary Files: Formalizing Equivalences, Sharpness, and Certified Searches Around the *abc* Conjecture in Lean 4
+# Checking the computations
 
-- `lean/`: Standalone Lean 4.35.0 + Mathlib v4.35.0 package `AbcFormalProofs` (21 `.lean`
-  modules, 5,566 lines, `certgen/` certificate generators, `AxiomAudit.lean`, and saved
-  `AxiomAudit-output.txt`). See `lean/README.md` for build and audit instructions.
-- `verify_abc_suite.py`: Standalone Python 3 verification suite (standard library only) that
-  independently checks trust-token hygiene across all 21 Lean files, exact statement parity with
-  `FormalConjectures`, the `epsilon = 0` counterexample family `(1, 3^(2^n) - 1, 3^(2^n))`,
-  all 336 unbounded-`c` `S`-unit congruence/order certificate trees (`{2,3}`, `{2,3,5}`,
-  `{2,3,5,7}`), and disjoint radical-pigeonhole enumeration across all three high-quality
-  regimes (`q > 7/5` up to `10^5`, `q > 3/2` up to `10^6`, and uniqueness of Reyssat's
-  `2 + 6,436,341 = 6,436,343` at `q > 8/5` up to `10^7`).
+Run the following from the package root in a fresh copy with Python 3.9 or later, standard library only. Assertions must be enabled. The scripts are independent of Lean except where they read plain source or a report.
 
-## Quick Check (Python 3, ~2 seconds)
+| Command | Check | Expected result |
+|---|---|---|
+| `python3 -B anc/verify_abc_suite.py` | Scan 28 project modules, compare selected benchmark statements, check endpoint examples, replay the original trees and recompute bounded searches and witnesses | 336 trees, 90,945 nodes, 6 / 2 / 1 bounded hits |
+| `python3 -B anc/finite_states.py` | Refine exact and periodic exponent classes, evaluate survivors, compare smaller lists with Lean and write the two solution CSVs | 178,510 / 4,458,553 refinements, 63 / 190 canonical triples |
+| `python3 -B anc/ratio_weights.py` | Read the regenerated CSVs and compute the power-of-two weights in Section 4 | 225 / 637 |
+| `python3 -B anc/chain.py` | Factor both predecessors and verify full multiplicative orders | Multipliers 2 and 27, witnesses 82 and 61 |
+| `python3 -B anc/check_statements.py` | Require all three snapshot digests and match selected normalized declarations | Three definitions, three quantified variants and the factorial conclusion |
+| `python3 -B anc/test_audit.py` | Exercise the saved-report parser and snapshot checks in temporary copies | Two clean inputs accepted and eight mutations rejected |
+| `python3 -B anc/lean/certgen/isolation.py` | Regenerate the four detection shard sources in place | 105,724 nodes, 125 equality leaves |
 
-```bash
-python3 verify_abc_suite.py
-python3 lean/scripts/check_axioms.py lean/AxiomAudit.lean lean/AxiomAudit-output.txt
-```
+Use `python3 -B anc/finite_states.py --check` for a read-only comparison with both saved tables.
+
+The original fixed-support tree verifier and the detection calculation serve different purposes. The original trees allow order exclusions. The Lean detection proof rejects those exclusions. The Python finite partition independently tests the detection claim without consuming the Lean trees. Run the generator only on a copy, then compare the four generated files with the originals.
+
+The statement check can also read a local Git clone. Supply its path as the single additional argument to `anc/check_statements.py`. The clone must contain revision `ace03396d6d62ed2a6e6d5bf29041c0dd6790e5f`. Matching text under documented transformations does not settle all questions about elaboration or semantic identity. The snapshots are reference data only.
+
+See the [Lean replay instructions](lean/README.md) and [package index](../README.md) for scope and saved evidence. The Python checks do not prove the analytic estimates.

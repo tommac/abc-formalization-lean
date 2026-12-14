@@ -1,0 +1,348 @@
+ABC.exceptionalSet_eq_qualitySet (ε : ℝ) :
+  {(a, b, c) |
+      0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ↑(ABC.radical (a * b * c)) ^ (1 + ε) < ↑c} =
+    {(a, b, c) | 0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ABC.quality a b c > 1 + ε}
+ABC.abc_iff_lt_constant_mul : ABC.ABCStmt ↔ ABC.ABCLtConstantMulStmt
+ABC.abc_iff_quality : ABC.ABCStmt ↔ ABC.ABCQualityStmt
+ABC.lt_constant_mul_iff_quality : ABC.ABCLtConstantMulStmt ↔ ABC.ABCQualityStmt
+ABC.asymptotic_flt_of_abc_one_third
+  (h13 :
+    {(a, b, c) |
+        0 < a ∧
+          0 < b ∧
+            0 < c ∧
+              {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ↑(ABC.radical (a * b * c)) ^ (1 + 1 / 3) < ↑c}.Finite) :
+  ∃ N₀, ∀ n ≥ N₀, ∀ (x y z : ℕ), 0 < x → 0 < y → 0 < z → x ^ n + y ^ n ≠ z ^ n
+ABC.asymptotic_flt_of_abc (habc : ABC.ABCStmt) :
+  ∃ N₀, ∀ n ≥ N₀, ∀ (x y z : ℕ), 0 < x → 0 < y → 0 < z → x ^ n + y ^ n ≠ z ^ n
+Erdos977.murty_wong_chebyshev_of_abc (habc : ABC.ABCStmt) {κ : ℝ} (hκ : κ < 1 / (2 * Real.log 2)) :
+  ∀ᶠ (n : ℕ) in Filter.atTop, κ * ↑n * Real.log ↑n < ↑(n.factorial + 1).maxPrimeFac
+Erdos977.erdos_977_factorial_of_abc (habc : ABC.ABCStmt) :
+  Filter.Tendsto (fun n => ↑(n.factorial + 1).maxPrimeFac / ↑n) Filter.atTop Filter.atTop
+Erdos977.murty_wong_sharp_of_abc (habc : ABC.ABCStmt)
+  (htheta : ∀ (θ : ℝ), 0 < θ → ∀ᶠ (m : ℕ) in Filter.atTop, Real.log ↑(primorial m) ≤ (1 + θ) * ↑m) {δ : ℝ}
+  (hδ : 0 < δ) : ∀ᶠ (n : ℕ) in Filter.atTop, (1 - δ) * ↑n * Real.log ↑n < ↑(n.factorial + 1).maxPrimeFac
+ABC.two_pow_add_two_dvd_three_pow_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : 2 ^ (n + 2) ∣ 3 ^ 2 ^ n - 1
+ABC.three_pow_two_pow_radical_bound {n : ℕ} (hn : 1 ≤ n) :
+  2 ^ (n + 1) * ABC.radical (1 * (3 ^ 2 ^ n - 1) * 3 ^ 2 ^ n) < 3 * 3 ^ 2 ^ n
+ABC.infinite_counterexamples_at_zero :
+  {(a, b, c) |
+      0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ABC.radical (a * b * c) < c}.Infinite
+ABC.infinite_counterexamples_of_nonpos {ε : ℝ} (hε : ε ≤ 0) :
+  {(a, b, c) |
+      0 < a ∧
+        0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ↑(ABC.radical (a * b * c)) ^ (1 + ε) < ↑c}.Infinite
+ABC.not_abc_at_zero :
+  ¬{(a, b, c) |
+        0 < a ∧
+          0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ↑(ABC.radical (a * b * c)) ^ (1 + 0) < ↑c}.Finite
+ABC.not_quality_at_zero :
+  ¬{(a, b, c) | 0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ ABC.quality a b c > 1 + 0}.Finite
+ABC.not_lt_constant_mul_at_zero :
+  ¬∃ K,
+      ∀ (a b c : ℕ),
+        0 < a →
+          0 < b → 0 < c → {a, b, c}.Pairwise Nat.Coprime → a + b = c → ↑c < K * ↑(ABC.radical (a * b * c)) ^ (1 + 0)
+ABC.SUnit.powMod_eq (m p e : ℕ) : ABC.SUnit.powMod m p e = p ^ e % m
+ABC.SUnit.check_sound (S R : List ℕ) (sols : List (ℕ × ℕ × ℕ)) (hS : ∀ p ∈ S, 0 < p) (f : ℕ) (cs : List ABC.SUnit.Cn)
+  (cert : ABC.SUnit.Cert) (es : List ℕ) :
+  ABC.SUnit.check S R sols f cs cert = true →
+    ABC.SUnit.SatL cs es →
+      (ABC.SUnit.tripleOf S R es).1 ≤ (ABC.SUnit.tripleOf S R es).2.1 →
+        (ABC.SUnit.tripleOf S R es).1 + (ABC.SUnit.tripleOf S R es).2.1 = (ABC.SUnit.tripleOf S R es).2.2 →
+          ABC.SUnit.tripleOf S R es ∈ sols
+ABC.SUnit.decomp (S : List ℕ) :
+  (∀ p ∈ S, Nat.Prime p) →
+    ∀ (a b c : ℕ),
+      0 < a →
+        0 < b →
+          0 < c →
+            a.Coprime b →
+              a.Coprime c →
+                b.Coprime c →
+                  (∀ (q : ℕ), Nat.Prime q → q ∣ a * b * c → q ∈ S) →
+                    ∃ R es,
+                      R.length = S.length ∧
+                        (∀ x ∈ R, x < 4) ∧
+                          ABC.SUnit.SatL (ABC.SUnit.rootCs R) es ∧
+                            ABC.SUnit.prodRole S R es 0 = a ∧
+                              ABC.SUnit.prodRole S R es 1 = b ∧ ABC.SUnit.prodRole S R es 2 = c
+ABC.SUnit.complete_le_of_check (S : List ℕ) (sols : List (ℕ × ℕ × ℕ)) (getCert : List ℕ → ABC.SUnit.Cert) (F : ℕ)
+  (hS : ∀ p ∈ S, Nat.Prime p)
+  (hcheck :
+    ∀ (R : List ℕ),
+      R.length = S.length → (∀ x ∈ R, x < 4) → ABC.SUnit.check S R sols F (ABC.SUnit.rootCs R) (getCert R) = true)
+  {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hle : a ≤ b) (hab : a.Coprime b) (habc : a + b = c)
+  (hq : ∀ (q : ℕ), Nat.Prime q → q ∣ a * b * c → q ∈ S) : (a, b, c) ∈ sols
+ABC.SUnit.S23_le_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3} ↔ (a, b, c) ∈ ABC.SUnit.S23SolsLE
+ABC.SUnit.S23_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3} ↔ (a, b, c) ∈ ABC.SUnit.S23Sols
+ABC.SUnit.S235_le_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3, 5} ↔
+    (a, b, c) ∈ ABC.SUnit.S235SolsLE
+ABC.SUnit.S235_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3, 5} ↔ (a, b, c) ∈ ABC.SUnit.S235Sols
+ABC.SUnit.S2357_le_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3, 5, 7} ↔
+    (a, b, c) ∈ ABC.SUnit.S2357SolsLE
+ABC.SUnit.S2357_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3, 5, 7} ↔ (a, b, c) ∈ ABC.SUnit.S2357Sols
+ABC.SUnit.abc_hits_23 (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3} ∧ ABC.radical (a * b * c) < c ↔
+    (a, b, c) ∈ ABC.SUnit.S23Hits
+ABC.SUnit.abc_hits_235 (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3, 5} ∧ ABC.radical (a * b * c) < c ↔
+    (a, b, c) ∈ ABC.SUnit.S235Hits
+ABC.SUnit.abc_hits_2357 (a b c : ℕ) :
+  0 < a ∧
+      0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ (a * b * c).primeFactors ⊆ {2, 3, 5, 7} ∧ ABC.radical (a * b * c) < c ↔
+    (a, b, c) ∈ ABC.SUnit.S2357Hits
+ABC.Quality.radical_triple_of_coprime {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a.Coprime b) (habc : a + b = c) :
+  ABC.radical (a * b * c) = ABC.radical a * ABC.radical b * ABC.radical c
+ABC.Quality.pairwise_coprime_iff_coprime {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (habc : a + b = c) :
+  {a, b, c}.Pairwise Nat.Coprime ↔ a.Coprime b
+ABC.Quality.quality_gt_div_iff {a b c p_exp q_exp : ℕ} (ha : 0 < a) (hb : 0 < b) (habc : a + b = c) (hq : 0 < q_exp) :
+  ABC.quality a b c > ↑p_exp / ↑q_exp ↔ ABC.radical (a * b * c) ^ p_exp < c ^ q_exp
+ABC.Quality.pigeonhole_pair {a b c B C_max p_exp q_exp : ℕ} (ha : 0 < a) (hb : 0 < b) (hle : a ≤ b) (hab : a.Coprime b)
+  (habc : a + b = c) (hc_max : c ≤ C_max) (hq : 0 < q_exp) (hqp : q_exp ≤ p_exp)
+  (hB : C_max ^ (2 * q_exp) ≤ (B + 1) ^ (3 * p_exp)) (hR : ABC.radical (a * b * c) ^ p_exp < c ^ q_exp) :
+  ∃ u v,
+    0 < u ∧
+      u < v ∧
+        v ≤ C_max ∧
+          (ABC.radical u).Coprime (ABC.radical v) ∧
+            ABC.radical u * ABC.radical v ≤ B ∧
+              (ABC.radical u * ABC.radical v) ^ (3 * p_exp) < (2 * v) ^ (2 * q_exp) ∧
+                (u + v ≤ C_max ∧
+                    (ABC.radical u * ABC.radical v * ABC.radical (u + v)) ^ p_exp < (u + v) ^ q_exp ∧
+                      (a, b, c) = (u, v, u + v) ∨
+                  0 < v - u ∧
+                    (ABC.radical u * ABC.radical v * ABC.radical (v - u)) ^ p_exp < v ^ q_exp ∧
+                      (a, b, c) = if u ≤ v - u then (u, v - u, v) else (v - u, u, v))
+ABC.Quality.radGeAux_sound {r_uv radBound P_max fuel : ℕ} {psFull : List ℕ} (hps_prime : ∀ p ∈ psFull, Nat.Prime p)
+  (hps_cov : ∀ (q : ℕ), Nat.Prime q → q ≤ P_max → q ∈ psFull) (seen ps : List ℕ) (rw_acc rem w : ℕ) :
+  seen ++ ps = psFull →
+    List.Pairwise (fun x1 x2 => x1 < x2) psFull →
+      (∀ p ∈ ps, p ≤ P_max) →
+        1 ≤ rem →
+          rw_acc * ABC.radical rem = ABC.radical w →
+            (∀ q ∈ seen, ¬q ∣ rem) →
+              ABC.Quality.radGeAux r_uv radBound P_max fuel ps rw_acc rem = true → radBound ≤ r_uv * ABC.radical w
+ABC.Quality.runVerifyShardsOn_complete {B C_max p_exp q_exp P_max fuel K : ℕ} {psB psCheck : List ℕ}
+  {buckets : List (ℕ × List ℕ)} {allowed : List (ℕ × ℕ × ℕ)} (hK : 0 < K)
+  (hhdr : ABC.Quality.runVerifyHeaderOn B C_max p_exp q_exp P_max fuel psB psCheck = true)
+  (hbuckets : ABC.Quality.genBuckets B C_max fuel psB = buckets)
+  (hshards :
+    ∀ rem < K, ABC.Quality.runVerifyShardOn B C_max p_exp q_exp P_max fuel K rem psCheck buckets allowed = true)
+  {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hle : a ≤ b) (hab : a.Coprime b) (habc : a + b = c) (hc_max : c ≤ C_max)
+  (hR : ABC.radical (a * b * c) ^ p_exp < c ^ q_exp) : (a, b, c) ∈ allowed
+ABC.Quality.checkHitCert_sound {C_max p_exp q_exp : ℕ} {hc : ABC.Quality.HitCert}
+  (h : ABC.Quality.checkHitCert C_max p_exp q_exp hc = true) :
+  0 < hc.triple.1 ∧
+    0 < hc.triple.2.1 ∧
+      hc.triple.1 ≤ hc.triple.2.1 ∧
+        hc.triple.1.Coprime hc.triple.2.1 ∧
+          hc.triple.1 + hc.triple.2.1 = hc.triple.2.2 ∧
+            hc.triple.2.2 ≤ C_max ∧
+              ABC.radical (hc.triple.1 * hc.triple.2.1 * hc.triple.2.2) ^ p_exp < hc.triple.2.2 ^ q_exp
+ABC.Quality.abc_quality_gt_7_5_le_100000_le_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ c ≤ 100000 ∧ ABC.quality a b c > 7 / 5 ↔
+    (a, b, c) ∈ ABC.Quality.Hits14_100k
+ABC.Quality.abc_quality_gt_7_5_le_100000_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ c ≤ 100000 ∧ ABC.quality a b c > 7 / 5 ↔
+    (a, b, c) ∈ ABC.Quality.symmExpand ABC.Quality.Hits14_100k
+ABC.Quality.abc_quality_gt_3_2_le_1000000_le_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ c ≤ 1000000 ∧ ABC.quality a b c > 3 / 2 ↔
+    (a, b, c) ∈ ABC.Quality.Hits15_1M
+ABC.Quality.abc_quality_gt_3_2_le_1000000_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ c ≤ 1000000 ∧ ABC.quality a b c > 3 / 2 ↔
+    (a, b, c) ∈ ABC.Quality.symmExpand ABC.Quality.Hits15_1M
+ABC.Quality.abc_quality_gt_8_5_le_10000000_le_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a ≤ b ∧ a.Coprime b ∧ a + b = c ∧ c ≤ 10000000 ∧ ABC.quality a b c > 8 / 5 ↔
+    (a, b, c) = (2, 6436341, 6436343)
+ABC.Quality.abc_quality_gt_8_5_le_10000000_iff (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ 0 < c ∧ {a, b, c}.Pairwise Nat.Coprime ∧ a + b = c ∧ c ≤ 10000000 ∧ ABC.quality a b c > 8 / 5 ↔
+    (a, b, c) = (2, 6436341, 6436343) ∨ (a, b, c) = (6436341, 2, 6436343)
+ABC.SUnit.detect_sound (M : ℕ) (S R : List ℕ) (f : ℕ) (cs : List ABC.SUnit.Cn) (cert : ABC.SUnit.Cert) (es : List ℕ) :
+  ABC.SUnit.detect M S R f cs cert = true →
+    ABC.SUnit.SatL cs es →
+      (ABC.SUnit.tripleOf S R es).1 + (ABC.SUnit.tripleOf S R es).2.1 ≡ (ABC.SUnit.tripleOf S R es).2.2 [MOD M] →
+        (ABC.SUnit.tripleOf S R es).1 + (ABC.SUnit.tripleOf S R es).2.1 = (ABC.SUnit.tripleOf S R es).2.2
+ABC.SUnit.validated (x : ℕ) :
+  x < 4 →
+    ∀ y < 4,
+      ∀ z < 4,
+        ∀ w < 4,
+          ABC.SUnit.detect ABC.SUnit.modulus [2, 3, 5, 7] [x, y, z, w] 62 (ABC.SUnit.rootCs [x, y, z, w])
+              (ABC.SUnit.detector [x, y, z, w]) =
+            true
+ABC.SUnit.detects2357 : ABC.SUnit.Detects {2, 3, 5, 7} ABC.SUnit.modulus
+ABC.SUnit.stripOutside {S : Set ℕ} {M q n : ℕ} (hn : 0 < n)
+  (h : ∀ (p : ℕ), Nat.Prime p → p ∣ n → p ∉ S → p ≡ 1 [MOD M] ∧ (p ≠ q → p ≡ 1 [MOD q])) :
+  ∃ d, d ∣ n ∧ ABC.SUnit.Supported S d ∧ n ≡ d [MOD M] ∧ (¬q ∣ n → n ≡ d [MOD q])
+ABC.SUnit.transfer {S T : Set ℕ} {M : ℕ} (test : ABC.SUnit.Detects S M) (hM : ∀ p ∈ T, p ≡ 1 [MOD M])
+  (hchain : ∀ q ∈ T, ∀ p ∈ T, q < p → p ≡ 1 [MOD q]) {a b c : ℕ} (ha : 0 < a) (hb : 0 < b) (hab : a.Coprime b)
+  (he : a + b = c) (h : ABC.SUnit.Supported (S ∪ T) (a * b * c)) : ABC.SUnit.Supported S (a * b * c)
+ABC.SUnit.extended2357_iff (T : Set ℕ) (hM : ∀ p ∈ T, p ≡ 1 [MOD ABC.SUnit.modulus])
+  (hchain : ∀ q ∈ T, ∀ p ∈ T, q < p → p ≡ 1 [MOD q]) (a b c : ℕ) :
+  0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c ∧ ABC.SUnit.Supported ({2, 3, 5, 7} ∪ T) (a * b * c) ↔
+    (a, b, c) ∈ ABC.SUnit.S2357Sols
+ABC.SUnit.infinite_chain {M : ℕ} (hM : M ≠ 0) (B : ℕ) :
+  ∃ T, T.Infinite ∧ (∀ p ∈ T, Nat.Prime p ∧ B < p) ∧ (∀ p ∈ T, p ≡ 1 [MOD M]) ∧ ∀ q ∈ T, ∀ p ∈ T, q < p → p ≡ 1 [MOD q]
+ABC.SUnit.exists_infinite2357 (B : ℕ) :
+  ∃ T,
+    T.Infinite ∧
+      (∀ p ∈ T, Nat.Prime p ∧ max B 7 < p) ∧
+        ∀ (a b c : ℕ),
+          0 < a ∧ 0 < b ∧ a.Coprime b ∧ a + b = c ∧ ABC.SUnit.Supported ({2, 3, 5, 7} ∪ T) (a * b * c) ↔
+            (a, b, c) ∈ ABC.SUnit.S2357Sols
+def ABC.SUnit.modulus : ℕ :=
+260454726805094570192182826121643919688597555706411641600000
+def ABC.SUnit.Supported : Set ℕ → ℕ → Prop :=
+fun S n => ∀ (p : ℕ), Nat.Prime p → p ∣ n → p ∈ S
+def ABC.SUnit.Detects : Set ℕ → ℕ → Prop :=
+fun S M =>
+  ∀ (a b c : ℕ),
+    0 < a →
+      0 < b →
+        0 < c →
+          a.Coprime b → a.Coprime c → b.Coprime c → ABC.SUnit.Supported S (a * b * c) → a + b ≡ c [MOD M] → a + b = c
+ABC.Quality.q14_sh0 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 0 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh1 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 1 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh2 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 2 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh3 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 3 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh4 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 4 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh5 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 5 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh6 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 6 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q14_sh7 :
+  ABC.Quality.runVerifyShardOn 240 100000 7 5 317 20 8 7 ABC.Quality.Primes317 ABC.Quality.Buckets240
+      ABC.Quality.Hits14_100k =
+    true
+ABC.Quality.q15_sh0 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 0 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh1 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 1 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh2 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 2 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh3 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 3 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh4 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 4 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh5 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 5 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh6 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 6 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q15_sh7 :
+  ABC.Quality.runVerifyShardOn 464 1000000 3 2 1009 22 8 7 ABC.Quality.Primes1009 ABC.Quality.Buckets464
+      ABC.Quality.Hits15_1M =
+    true
+ABC.Quality.q16_sh0 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 0 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh1 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 1 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh2 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 2 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh3 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 3 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh4 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 4 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh5 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 5 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh6 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 6 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+ABC.Quality.q16_sh7 :
+  ABC.Quality.runVerifyShardOn 825 10000000 8 5 3163 25 8 7 ABC.Quality.Primes3163 ABC.Quality.Buckets825
+      ABC.Quality.Hits16_10M =
+    true
+def ABC.SUnit.S23SolsLE : List (ℕ × ℕ × ℕ) :=
+[(1, 1, 2), (1, 2, 3), (1, 3, 4), (1, 8, 9)]
+def ABC.SUnit.S235SolsLE : List (ℕ × ℕ × ℕ) :=
+[(1, 1, 2), (1, 2, 3), (1, 3, 4), (1, 4, 5), (2, 3, 5), (1, 5, 6), (3, 5, 8), (1, 8, 9), (4, 5, 9), (1, 9, 10),
+  (1, 15, 16), (1, 24, 25), (9, 16, 25), (2, 25, 27), (5, 27, 32), (1, 80, 81), (3, 125, 128)]
+def ABC.SUnit.S2357SolsLE : List (ℕ × ℕ × ℕ) :=
+have y :=
+  have y :=
+    have y :=
+      have y := [(49, 576, 625), (5, 1024, 1029), (1, 2400, 2401), (1, 4374, 4375)];
+      (7, 243, 250) :: (81, 175, 256) :: (100, 243, 343) :: (32, 343, 375) :: y;
+    have y := (7, 128, 135) :: (64, 125, 189) :: (1, 224, 225) :: (2, 243, 245) :: y;
+    (32, 49, 81) :: (27, 98, 125) :: (1, 125, 126) :: (3, 125, 128) :: y;
+  have y :=
+    have y := (1, 63, 64) :: (15, 49, 64) :: (1, 80, 81) :: (25, 56, 81) :: y;
+    (9, 40, 49) :: (24, 25, 49) :: (1, 49, 50) :: (5, 49, 54) :: y;
+  have y := (8, 27, 35) :: (1, 35, 36) :: (1, 48, 49) :: (4, 45, 49) :: y;
+  (3, 25, 28) :: (5, 27, 32) :: (7, 25, 32) :: (3, 32, 35) :: y;
+have y :=
+  have y :=
+    have y := (9, 16, 25) :: (2, 25, 27) :: (7, 20, 27) :: (1, 27, 28) :: y;
+    (5, 16, 21) :: (1, 24, 25) :: (4, 21, 25) :: (7, 18, 25) :: y;
+  have y := (7, 8, 15) :: (1, 15, 16) :: (7, 9, 16) :: (1, 20, 21) :: y;
+  (3, 7, 10) :: (5, 7, 12) :: (5, 9, 14) :: (1, 14, 15) :: y;
+have y :=
+  have y := (1, 8, 9) :: (2, 7, 9) :: (4, 5, 9) :: (1, 9, 10) :: y;
+  (2, 5, 7) :: (3, 4, 7) :: (1, 7, 8) :: (3, 5, 8) :: y;
+(1, 1, 2) :: (1, 2, 3) :: (1, 3, 4) :: (1, 4, 5) :: (2, 3, 5) :: (1, 5, 6) :: (1, 6, 7) :: y
+def ABC.SUnit.S23Hits : List (ℕ × ℕ × ℕ) :=
+[(1, 8, 9)]
+def ABC.SUnit.S235Hits : List (ℕ × ℕ × ℕ) :=
+[(1, 8, 9), (5, 27, 32), (1, 80, 81), (3, 125, 128)]
+def ABC.SUnit.S2357Hits : List (ℕ × ℕ × ℕ) :=
+[(1, 8, 9), (5, 27, 32), (1, 48, 49), (1, 63, 64), (1, 80, 81), (32, 49, 81), (3, 125, 128), (1, 224, 225),
+  (2, 243, 245), (7, 243, 250), (81, 175, 256), (100, 243, 343), (32, 343, 375), (49, 576, 625), (5, 1024, 1029),
+  (1, 2400, 2401), (1, 4374, 4375)]
+def ABC.Quality.Hits14_100k : List (ℕ × ℕ × ℕ) :=
+[(3, 125, 128), (1, 2400, 2401), (1, 4374, 4375), (37, 32768, 32805), (343, 59049, 59392), (7168, 78125, 85293)]
+def ABC.Quality.Hits15_1M : List (ℕ × ℕ × ℕ) :=
+[(1, 4374, 4375), (343, 59049, 59392)]
+def ABC.Quality.Hits16_10M : List (ℕ × ℕ × ℕ) :=
+[(2, 6436341, 6436343)]

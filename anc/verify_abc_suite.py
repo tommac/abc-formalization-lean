@@ -1,30 +1,11 @@
 #!/usr/bin/env python3
-"""Standalone Disjoint Verification Suite for `AbcFormalProofs` (`anc/lean/`).
-
-Independently checks, using only the Python 3 standard library:
-  1. Trust-token hygiene across all 21 `.lean` files in `anc/lean/` (zero `sorry`, `admit`,
-     `native_decide`, or custom `axiom` outside comments) and exact statement parity with
-     the upstream `FormalConjectures` repository definitions of `radical`, `quality`,
-     `maxPrimeFac`, `ABC.abc`, `ABC.abc.variants.lt_constant_mul`, `ABC.abc.variants.quality`,
-     and `Erdos977.erdos_977.variants.factorial`.
-  2. The `epsilon = 0` counterexample family `(1, 3^(2^n) - 1, 3^(2^n))` for `1 <= n <= 5`:
-     `2^(n+2) | (3^(2^n) - 1)` and `2^(n+1) * rad(a*b*c) < 3 * c`.
-  3. Disjoint parsing and verification of all unbounded-`c` `S`-unit congruence/order trees
-     in `SUnitData.lean` and `SUnit2357Shard0..3.lean`:
-     - `S = {2, 3}`: 16 trees, 47 nodes, 4 canonical / 7 ordered solutions, 1 abc-hit;
-     - `S = {2, 3, 5}`: 64 trees, 3,265 nodes, 17 canonical / 33 ordered solutions, 4 abc-hits;
-     - `S = {2, 3, 5, 7}`: 256 trees, 87,633 nodes, 63 canonical / 125 ordered solutions, 17 abc-hits.
-  4. Disjoint verification of all Bezout + prime-power factorization `HitCert` witnesses and
-     independent radical-pigeonhole branch-and-bound enumeration across all three quality
-     regimes in `QualityData.lean`, `QualityShard0..7.lean`, and `QualityCertificates.lean`:
-     - `q > 7/5` (`1.4`), `c <= 100,000`: 6 canonical (`12` ordered) hits;
-     - `q > 3/2` (`1.5`), `c <= 1,000,000`: 2 canonical (`4` ordered) hits;
-     - `q > 8/5` (`1.6`), `c <= 10,000,000`: 1 canonical (`2` ordered) hit
-       (uniqueness of Reyssat's `2 + 6,436,341 = 6,436,343`).
-"""
+"""Audit project sources, replay the three original tree tables and enumerate quality pairs.
+Run finite_states.py separately for the two detecting moduli."""
 from __future__ import annotations
 
-import hashlib
+import sys
+if not __debug__:
+    raise SystemExit("Run without -O, assertions required.")
 import itertools
 import math
 import re
@@ -60,8 +41,8 @@ def norm_ws(s: str) -> str:
 
 def check_sources_and_statements(lean_dir: Path) -> int:
     lean_files = sorted(lean_dir.glob("*.lean"))
-    if len(lean_files) != 21:
-        raise AssertionError(f"expected 21 .lean files in {lean_dir}, found {len(lean_files)}")
+    if len(lean_files) != 28:
+        raise AssertionError(f"expected 28 .lean files in {lean_dir}, found {len(lean_files)}")
     for lf in lean_files:
         clean = strip_lean_comments(lf.read_text(encoding="utf-8"))
         for tok, pat in (
@@ -73,46 +54,8 @@ def check_sources_and_statements(lean_dir: Path) -> int:
             if re.search(pat, clean):
                 raise AssertionError(f"forbidden token {tok!r} in {lf.name}")
 
-    mine = (lean_dir / "EquivalencesAndConsequences.lean").read_text(encoding="utf-8")
-    expected_snippets = {
-        "def radical": "def radical (n : ℕ) : ℕ := n.primeFactors.prod id",
-        "def quality": "noncomputable def quality (a b c : ℕ) : ℝ := (c : ℝ).log / (radical <| a * b * c : ℝ).log",
-        "def maxPrimeFac": "def maxPrimeFac (n : ℕ) : ℕ := if n = 1 then 1 else n.primeFactorsList.getLastI",
-        "ABCStmt": (
-            "def ABCStmt : Prop := ∀ (ε : ℝ), 0 < ε → "
-            "{(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ "
-            "({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧ "
-            "(radical <| a * b * c : ℝ)^(1 + ε) < c}.Finite"
-        ),
-        "ABCLtConstantMulStmt": (
-            "def ABCLtConstantMulStmt : Prop := ∀ (ε : ℝ), 0 < ε → ∃ K, "
-            "∀ (a b c : ℕ), 0 < a → 0 < b → 0 < c → "
-            "({a, b, c} : Set ℕ).Pairwise Nat.Coprime → a + b = c → "
-            "c < K * (radical <| a * b * c : ℝ)^(1 + ε)"
-        ),
-        "ABCQualityStmt": (
-            "def ABCQualityStmt : Prop := ∀ (ε : ℝ), 0 < ε → "
-            "{(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ "
-            "({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧ "
-            "quality a b c > (1 + ε)}.Finite"
-        ),
-        "erdos_977_conclusion": "Tendsto (fun n : ℕ ↦ (Nat.maxPrimeFac (n.factorial + 1) : ℝ) / n) atTop atTop",
-    }
-    mine_norm = norm_ws(mine)
-    for label, snip in expected_snippets.items():
-        if norm_ws(snip) not in mine_norm:
-            raise AssertionError(f"statement mismatch on {label}")
-
-    fc_root = lean_dir.parents[3] / "public" / "formal-conjectures"
-    if (fc_root / "FormalConjectures" / "Wikipedia" / "ABC.lean").exists():
-        abc_sha = hashlib.sha256(
-            (fc_root / "FormalConjectures" / "Wikipedia" / "ABC.lean").read_bytes()
-        ).hexdigest()
-        e977_sha = hashlib.sha256(
-            (fc_root / "FormalConjectures" / "ErdosProblems" / "977.lean").read_bytes()
-        ).hexdigest()
-        assert abc_sha.startswith("e05d9ee80f0e0523"), f"unexpected ABC.lean sha256: {abc_sha}"
-        assert e977_sha.startswith("ff746d4fb88e69df"), f"unexpected 977.lean sha256: {e977_sha}"
+    from check_statements import compare
+    compare()
     return len(lean_files)
 
 
@@ -390,6 +333,7 @@ def disjoint_pigeonhole_enum(c_max: int, p_exp: int, q_exp: int, primes: list[in
                     rem //= p
         return bound <= r_uv * rw if rem == 1 else bound <= r_uv * rw * rem
 
+    pairs = strong = 0
     found: set[tuple[int, int, int]] = set()
     for ru, us in buckets:
         for rv, vs in buckets:
@@ -404,6 +348,9 @@ def disjoint_pigeonhole_enum(c_max: int, p_exp: int, q_exp: int, primes: list[in
                 for u in us:
                     if v <= u:
                         continue
+                    pairs += 1
+                    if (r_uv * max(ru,rv)) ** p_exp < (2*v) ** q_exp:
+                        strong += 1
                     s = u + v
                     if s <= c_max and not rad_ge(r_uv, t2v, s):
                         if not rad_ge(r_uv, root_ceil(s), s):
@@ -411,6 +358,8 @@ def disjoint_pigeonhole_enum(c_max: int, p_exp: int, q_exp: int, primes: list[in
                     w = v - u
                     if w > 0 and not rad_ge(r_uv, tv, w):
                         found.add((u, w, v) if u <= w else (w, u, v))
+    print('threshold',p_exp,q_exp,'X',c_max,'canonical',c_max**2//4,
+          'B',b_bound,'pairs',pairs,'stronger pairs',strong,'hits',sorted(found))
     return b_bound, sorted(found, key=lambda t: (t[2], t[0]))
 
 
@@ -467,12 +416,8 @@ def main() -> None:
     check_epsilon_zero_family()
     sunit = check_sunit_certificates(lean_dir)
     qual = check_quality_certificates(lean_dir)
-    print(
-        f"ALL CHECKS PASSED: {n_files} Lean files clean & matched to FormalConjectures@ace03396d6d6 "
-        f"(ABC.lean sha256=e05d9ee80f0e..., 977.lean sha256=ff746d4fb88e...); "
-        f"SUnit nodes={sunit}; Quality hits={{1.4: {len(qual['q14'])}, 1.5: {len(qual['q15'])}, 1.6: {len(qual['q16'])}}}"
-    )
+    print('PASS',n_files,'project files. Original S-unit tree sizes',sunit,
+          'quality counts',{k:len(v) for k,v in qual.items()})
 
-
-if __name__ == "__main__":
+if __name__=="__main__":
     main()

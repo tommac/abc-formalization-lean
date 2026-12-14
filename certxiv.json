@@ -1,0 +1,10 @@
+{
+  "lean": [],
+  "checks": [
+    {"run": "anc/verify_abc_suite.py", "timeout_seconds": 180},
+    {"run": "anc/finite_states.py", "args": ["--check"], "timeout_seconds": 180},
+    {"run": "anc/ratio_weights.py"},
+    {"run": "anc/chain.py"},
+    {"run": "anc/test_audit.py"}
+  ]
+}

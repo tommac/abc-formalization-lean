@@ -13,19 +13,19 @@ import QualityShard7
 Main kernel-checked theorems (zero `sorry`, zero `native_decide`, standard axioms only):
 
 1. **`abc_quality_gt_7_5_le_100000_le_iff` / `abc_quality_gt_7_5_le_100000_iff`:**
-   Across all coprime positive triples `a + b = c ≤ 100,000` (`5 × 10^9` naive pairs), there are
+   Across all coprime positive triples `a + b = c ≤ 100,000` (`2.5 × 10^9` canonical pairs before coprimality), there are
    **6** triples with `a ≤ b` (`12` ordered triples) satisfying `quality a b c > 7 / 5` (`1.4`):
    `(3, 125, 128)`, `(1, 2400, 2401)`, `(1, 4374, 4375)`, `(37, 32768, 32805)`,
    `(343, 59049, 59392)`, and `(7168, 78125, 85293)`.
 
 2. **`abc_quality_gt_3_2_le_1000000_le_iff` / `abc_quality_gt_3_2_le_1000000_iff`:**
-   Across all coprime positive triples `a + b = c ≤ 1,000,000` (`5 × 10^11` naive pairs), there are
+   Across all coprime positive triples `a + b = c ≤ 1,000,000` (`2.5 × 10^11` canonical pairs before coprimality), there are
    **2** triples with `a ≤ b` (`4` ordered triples) satisfying `quality a b c > 3 / 2` (`1.5`):
    `(1, 4374, 4375)` (`q ≈ 1.5679`) and `(343, 59049, 59392)` (`q ≈ 1.5471`).
 
 3. **`abc_quality_gt_8_5_le_10000000_le_iff` / `abc_quality_gt_8_5_le_10000000_iff`
    (Uniqueness of Reyssat's Triple up to `10^7`):**
-   Across all coprime positive triples `a + b = c ≤ 10,000,000` (`5 × 10^13` naive pairs),
+   Across all coprime positive triples `a + b = c ≤ 10,000,000` (`2.5 × 10^13` canonical pairs before coprimality),
    Éric Reyssat's triple `2 + 6,436,341 = 6,436,343` (`2 + 3^10 · 109 = 23^5`, `q ≈ 1.62991`) is
    the **unique** triple (`a ≤ b`) satisfying `quality a b c > 8 / 5` (`1.6`).
 -/
@@ -146,7 +146,7 @@ theorem abc_quality_gt_3_2_le_1000000_le_iff (a b c : ℕ) :
     exact ⟨ha, hb, hle, hab, habc, hc_max, by norm_num at hqual ⊢; exact hqual⟩
 
 /-- **Uniqueness of Reyssat's Triple (`2 + 6,436,341 = 6,436,343`, `a ≤ b`) up to `c ≤ 10^7`:**
-Among all `5 × 10^13` pairs with `a + b = c ≤ 10,000,000` (`a ≤ b`), `(2, 6436341, 6436343)` is the
+Among all `2.5 × 10^13` pairs with `a + b = c ≤ 10,000,000` (`a ≤ b`), `(2, 6436341, 6436343)` is the
 sole coprime triple with `quality a b c > 8 / 5` (`1.6`). -/
 theorem abc_quality_gt_8_5_le_10000000_le_iff (a b c : ℕ) :
     (0 < a ∧ 0 < b ∧ a ≤ b ∧ Nat.Coprime a b ∧ a + b = c ∧ c ≤ 10000000 ∧

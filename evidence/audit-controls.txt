@@ -1,0 +1,10 @@
+Accepted original audit
+Rejected missing line
+Rejected duplicate line
+Rejected out of order
+Rejected wrong name
+Rejected unexpected dependency
+Rejected truncated audit source and report
+Accepted original snapshots
+Rejected altered MaxPrimeFac snapshot
+Rejected missing MaxPrimeFac snapshot

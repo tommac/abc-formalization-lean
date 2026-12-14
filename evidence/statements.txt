@@ -1,0 +1,11 @@
+Upstream ace03396d6d62ed2a6e6d5bf29041c0dd6790e5f checked against Git objects
+e05d9ee80f0e05233958028176323b94341eececc0defd9449b8ddeb11dbca88 FormalConjectures/Wikipedia/ABC.lean
+ff746d4fb88e69df42868e9094cde9ed5ecf0767779b25e3b9c8e5fa40706ef4 FormalConjectures/ErdosProblems/977.lean
+9bda7e76c439c23a87826867d6fe81f5399b90b389095052cb7c26c317c07923 FormalConjecturesForMathlib/Data/Nat/MaxPrimeFac.lean
+MATCH radical def radical (n : ℕ) : ℕ := n.primeFactors.prod id
+MATCH quality noncomputable def quality (a b c : ℕ) : ℝ := (c : ℝ).log / (radical <| a * b * c : ℝ).log
+MATCH maxPrimeFac def maxPrimeFac (n : ℕ) : ℕ := if n = 1 then 1 else n.primeFactorsList.getLastI
+MATCH ABCStmt ∀ (ε : ℝ), 0 < ε → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧ (radical <| a * b * c : ℝ)^(1 + ε) < c}.Finite
+MATCH ABCLtConstantMulStmt ∀ (ε : ℝ), 0 < ε → ∃ K, ∀ (a b c : ℕ), 0 < a → 0 < b → 0 < c → ({a, b, c} : Set ℕ).Pairwise Nat.Coprime → a + b = c → c < K * (radical <| a * b * c : ℝ)^(1 + ε)
+MATCH ABCQualityStmt ∀ (ε : ℝ), 0 < ε → {(a, b, c) : ℕ × ℕ × ℕ | 0 < a ∧ 0 < b ∧ 0 < c ∧ ({a, b, c} : Set ℕ).Pairwise Nat.Coprime ∧ a + b = c ∧ quality a b c > (1 + ε)}.Finite
+MATCH factorial conclusion only Tendsto (fun n : ℕ ↦ (Nat.maxPrimeFac (n.factorial + 1) : ℝ) / n) atTop atTop

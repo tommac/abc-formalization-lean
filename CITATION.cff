@@ -1,14 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite the paper."
-title: "Equivalences, Sharpness, and Kernel-Certified Diophantine Searches Around the $abc$ Conjecture in Lean 4"
-version: "1.0.0"
+title: "Congruence certificates and infinite prime supports for the S-unit equation"
+version: "3"
 repository-code: "https://github.com/tommac/abc-formalization-lean"
 license: CC-BY-4.0
 authors:
   - family-names: "Maciejewski"
     given-names: "Tom"
     orcid: "https://orcid.org/0009-0004-5702-5302"
-doi: "10.5281/zenodo.24885322"
 keywords:
   - "abc conjecture"
   - "S-unit equations"
@@ -20,11 +19,10 @@ keywords:
   - "formal verification"
 preferred-citation:
   type: generic
-  title: "Equivalences, Sharpness, and Kernel-Certified Diophantine Searches Around the $abc$ Conjecture in Lean 4"
+  title: "Congruence certificates and infinite prime supports for the S-unit equation"
   authors:
     - family-names: "Maciejewski"
       given-names: "Tom"
       orcid: "https://orcid.org/0009-0004-5702-5302"
   year: 2026
-  notes: "Preprint"
-  doi: "10.5281/zenodo.24885322"
+  notes: "Revision of certXiv 2612.00031"

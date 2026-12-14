@@ -1,765 +1,980 @@
-\documentclass[11pt]{amsart}
-\usepackage[margin=1.2in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,array}
-\usepackage[colorlinks,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-\emergencystretch=1.5em
-
-\newtheorem{theorem}{Theorem}
+\documentclass[11pt,letterpaper]{amsart}
+\usepackage[margin=1.14in,headheight=14pt,headsep=18pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor}
+\definecolor{INK}{RGB}{20,58,94}
+\usepackage[colorlinks,linkcolor=INK,citecolor=INK,urlcolor=INK]{hyperref}
+\hypersetup{pdftitle={Congruence certificates and infinite prime supports for the S-unit equation},pdfauthor={Tom Maciejewski}}
+\emergencystretch=1.7em
+\setlength{\parskip}{1pt}
+\newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Sol}{\mathcal L}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\FF}{\mathbb F}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\us}{\_\allowbreak}
-\newcommand{\slsh}{/\allowbreak}
-\newcommand{\rad}{\operatorname{rad}}
 \newcommand{\qual}{\operatorname{quality}}
-
-\title[Equivalences, sharpness, and certified abc searches in Lean 4]{Equivalences, Sharpness, and Kernel-Certified\\Diophantine Searches Around the $abc$ Conjecture in Lean~4}
+\newcommand{\sfo}{\{2,3,5,7\}}
+\newcommand{\sfi}{\{2,3,5,7,11\}}
+\newcommand{\Mfour}{260454726805094570192182826121643919688597555706411641600000}
+\title[Congruence certificates and prime supports]{\color{INK}Congruence certificates and infinite prime supports\\ for the $S$-unit equation}
 \author{Tom Maciejewski}
 \address{Independent researcher, New Jersey, USA}
 \email{tommaciejewski4@gmail.com}
-\subjclass[2020]{11D75, 11Y50, 68V20, 03B35}
-\keywords{abc conjecture, S-unit equations, radical of an integer, Erd\H{o}s Problem 977,
-Reyssat triple, Lean 4, kernel reflection, formal verification}
-
+\subjclass[2020]{11D61, 11N36, 11Y50, 68V20}
+\keywords{$S$-unit equation, $abc$ conjecture, Chebotarev density, large sieve, Lean 4}
+\date{December 13, 2026}
 \begin{document}
-
 \begin{abstract}
-The integer $abc$ conjecture of Masser and Oesterl\'e remains open, whereas key statements around its formal specification and finite or fixed-support specializations admit complete proofs. Using the verbatim definitions of the \texttt{FormalConjectures} Lean~4 benchmark (\texttt{ABC.lean}, \texttt{ErdosProblems/977.lean}) on Lean~4.35.0 and Mathlib, we formalize four groups of results without \texttt{sorry}, \texttt{native\_decide}, or extra axioms. First, we prove equivalence of all three formulations of $abc$ ($\operatorname{rad}(abc)^{1+\varepsilon} < c$ finite, $c < K_\varepsilon \operatorname{rad}(abc)^{1+\varepsilon}$, and quality $q(a,b,c) > 1+\varepsilon$ finite), deduce asymptotic Fermat's Last Theorem from $\varepsilon = 1/3$, prove from $abc$ alone that $P(n!+1) > \kappa n\log n$ for $\kappa < 1/(2\log 2)$ (giving $P(n!+1)/n \to \infty$ for Erd\H{o}s~\#977), and prove the sharp Murty--Wong bound $P(n!+1) > (1-\delta)n\log n$ under Chebyshev's primorial bound. Second, via $2^{n+2} \mid (3^{2^n}-1)$, we prove $2^{n+1}\operatorname{rad}(1\cdot(3^{2^n}-1)\cdot 3^{2^n}) < 3\cdot 3^{2^n}$, giving infinite exceptional sets for all $\varepsilon \le 0$ and refuting all three formulations at $\varepsilon = 0$. Third, via periodic congruence trees with modular exponentiation and capped order bounds, we certify in Lean's kernel (\texttt{decide +kernel}) all coprime positive solutions of $a + b = c$ supported on $\{2,3\}$, $\{2,3,5\}$, and $\{2,3,5,7\}$ ($4$, $17$, and $63$ canonical solutions; $1$, $4$, and $17$ $abc$-hits) with no bound on $c$. Fourth, via a radical-pigeonhole verifier and bit-accumulator roots, we certify all coprime triples with $q > 7/5$ ($c \le 10^5$, $6$ canonical hits), $q > 3/2$ ($c \le 10^6$, $2$ hits), and $q > 8/5$ ($c \le 10^7$), proving uniqueness of Reyssat's $2 + 6{,}436{,}341 = 6{,}436{,}343$ across all $2.5 \times 10^{13}$ canonical pairs.
+For positive pairwise coprime integers supported on $\sfo$, a single
+explicit congruence forces the equality $a+b=c$. We prove this implication in
+Lean~4, with no height bound. We also prove in Lean that above any given
+cutoff there is an infinite set of extra primes preserving exactly the
+classical 63 solutions up to symmetry, including 17 with $\rad(abc)<c$. A separate finite calculation gives the analogous
+congruence for $\sfi$ and its 190 solutions. For both moduli the valuation
+at each support prime is the least possible. We then use Chebotarev density
+and a fourth moment estimate for characters to count ordered extensions that
+preserve the solution list. For any fixed number of additions, a positive proportion of
+prime tuples preserve the list. The count holds
+uniformly up to a constant times the logarithm of the prime bound.
+We distinguish the formal proofs, the finite calculations and the analytic
+arguments. The unrestricted integer $abc$ conjecture remains open.
 \end{abstract}
-
 \maketitle
 
-\section{Introduction}\label{sec:intro}
+\section{The question and the results}
+Let $\Sol(S)$ consist of the triples of positive integers $a\le b$, $a+b=c$,
+$\gcd(a,b)=1$, with every prime factor of $abc$ in $S$. An integer supported on $S$ is
+$S$-smooth by convention, including $1$. Write $\rad(n)=\prod_{p\mid n}p$. A triple is an
+\emph{$abc$-hit} if $\rad(abc)<c$. In this paper the set of allowed primes
+need not be finite.
 
-For a positive integer $n$, let $\rad(n) = \prod_{p \mid n} p$ denote the product of
-the distinct prime factors of $n$. The $abc$ conjecture of Masser~\cite{Masser} and
-Oesterl\'e~\cite{Oesterle} asserts that for every real $\varepsilon > 0$, only finitely
-many pairwise coprime positive integer triples $(a,b,c)$ with $a + b = c$ satisfy
-$\rad(abc)^{1+\varepsilon} < c$. While the conjecture itself remains wide open, open-problem
-benchmarks in interactive theorem proving---most notably the \emph{Formal Conjectures}
-repository~\cite{FormalConjecturesPaper}---have standardized formal Lean~4 statements
-for several variants of $abc$ (\code{FormalConjectures\slsh Wikipedia\slsh ABC.lean}) alongside
-open Diophantine problems known in the literature to follow conditionally from $abc$,
-such as the factorial variant of Erd\H{o}s Problem~977
-(\code{FormalConjectures\slsh ErdosProblems\slsh 977.lean}).
+The list for $S_4=\sfo$ ends at $1+4374=4375$. What can we add to $S_4$
+without changing even one entry? Most directly, put
+\begin{equation}\label{eq:M}
+ M_4=\Mfour .
+\end{equation}
+Choose a prime $p_1\equiv1\pmod{M_4}$, and recursively choose a larger prime
+$p_{j+1}\equiv1\pmod{M_4p_1\cdots p_j}$. Every choice works. No primitive
+solution supported on the union uses any of the added primes.
+The key fact concerns triples for which no equality is assumed.
 
-Around such benchmark specifications, two kinds of formalization work are immediately
-meaningful without claiming progress on the open conjecture itself:
-\begin{enumerate}
-\item \emph{Structural hygiene and conditional reductions:} proving that the competing
-formal variants in the benchmark are logically equivalent, proving sharpness at the
-boundary $\varepsilon = 0$ (which catches sign or strict-inequality misformalizations),
-and formalizing classical conditional consequences $\code{ABCStmt} \to P$ so that open
-downstream conjectures are machine-linked to the trunk statement.
-\item \emph{Kernel-certified Diophantine classifications:} proving exact exhaustiveness
-theorems for the two natural restrictions under which the $abc$ problem becomes finite
-and decidable---fixing the prime support $S$ of $abc$ with \emph{unbounded} $c$
-($S$-unit equations), or fixing a rational quality threshold $q(a,b,c) > p/q$ up to an
-explicit height bound $c \le C_{\max}$ with \emph{unrestricted} prime support.
-\end{enumerate}
+\begin{definition}
+A positive integer $M$ \emph{detects equality on $S$} if all positive,
+pairwise coprime, $S$-smooth $A,B,C$ satisfy
+\begin{equation}\label{eq:detect}
+             A+B\equiv C\pmod M \quad\Longrightarrow\quad A+B=C .
+\end{equation}
+\end{definition}
 
-Carrying out (2) inside Lean~4's trusted kernel (\code{decide +kernel}), rather than
-delegating computation to unverified compiled C code via \code{native\_decide}
-(which adds \code{Lean.trustCompiler} to the axiom footprint), exposes sharp algorithmic
-constraints. On the mathematical side, textbook classifications of $S$-unit equations
-such as $a + b = c$ over $S = \{2,3,5,7\}$~\cite{deWeger,vonKanelMatschke} invoke
-Baker's lower bounds for linear forms in complex and $p$-adic logarithms followed by
-LLL lattice reduction, none of which is available in Mathlib~\cite{Mathlib}. Even if
-formalized, naive replay of $S$-unit bounds or unpruned $O(C_{\max}^2)$ scanning of
-$2.5 \times 10^{13}$ canonical pairs ($1 \le a \le b$, $a + b \le C_{\max}$) at
-$C_{\max} = 10^7$ is orders of magnitude beyond symbolic
-in-kernel reduction. On the proof-assistant side, seemingly benign definitions---such
-as Euclidean \code{Nat.gcd} via well-founded recursion, \code{if}-\code{then}-\code{else}
-branches over decidable propositions, or midpoint binary search \code{(lo + hi) / 2}---can
-stall or build deeply nested symbolic endpoint terms inside Lean~4's weak-head normal form
-(WHNF) kernel reducer.
-
-\subsection*{Contributions and scope}
-The pen-and-paper mathematics underlying our theorems is classical: the equivalences
-and conditional asymptotic Fermat deduction go back to Oesterl\'e~\cite{Oesterle} and
-Granville--Tucker~\cite{GranvilleTucker}; the conditional bound
-$P(n!+1) > (1-o(1))n\log n$ is due to Murty and Wong~\cite{MurtyWong}; the
-$S = \{2,3,5\}$ and $S = \{2,3,5,7\}$ solution tables go back to Brenner and
-Foster~\cite[Sections~2--3]{BrennerFoster}, de~Weger~\cite[Section~6, Table~IV]{deWeger},
-and von~K\"anel and Matschke~\cite[Section~7]{vonKanelMatschke}; and radical-bucket
-enumerations of bounded-$c$ $abc$-hits go back to Nitaj~\cite{Nitaj} and the ABC@home
-project~\cite[Chapters~3--4]{Palenstijn}. In particular, computational searches in C have
-long exploited smooth-number buckets and radical bounds rather than naive pair loops; our
-goal here is not to extend the numerical frontier beyond $10^7$, but to turn both fixed-support
-and bounded-height search reductions into total, machine-proved Lean~4 verifiers.
-Likewise, the polynomial $abc$ theorem (Mason--Stothers~\cite{Stothers,Mason}) has
-already been formalized in Lean~4 and merged into Mathlib by Baek and Lee~\cite{BaekLee},
-and Overholt's conditional finiteness for Brocard's equation $n!+1=m^2$~\cite{Overholt}
-is already formalized in \code{FormalConjectures}; neither is duplicated here.
-
-What is new in the present work is a unified, machine-checked Lean~4.35.0 development
-(\code{AbcFormalProofs}, 21 modules, 5,566 lines, zero \code{sorry}, zero
-\code{native\_decide}, depending only on the standard axioms
-\code{[propext, Classical.choice, Quot.sound]}) establishing:
-\begin{enumerate}
-\item \textbf{Formulation equivalences and conditional theorems (Section~\ref{sec:equiv}):}
-exact equivalence of all three \code{FormalConjectures} formulations
-(\code{abc\us iff\us lt\us constant\us mul}, \code{abc\us iff\us quality},
-\code{lt\us constant\us mul\us iff\us quality}), asymptotic Fermat's Last Theorem from
-$abc$ at $\varepsilon = 1/3$ (\code{asymptotic\us flt\us of\us abc\us one\us third}),
-the unconditional-on-PNT Chebyshev bound $P(n!+1) > \kappa n\log n$ for every
-$\kappa < 1/(2\log 2)$ (\code{murty\us wong\us chebyshev\us of\us abc}), the exact
-benchmark target $P(n!+1)/n \to \infty$ (\code{erdos\us 977\us factorial\us of\us abc}),
-and the sharp constant $1-\delta$ under an explicit Chebyshev primorial hypothesis
-(\code{murty\us wong\us sharp\us of\us abc}).
-\item \textbf{Sharpness at $\varepsilon \le 0$ (Section~\ref{sec:sharp}):}
-a lifting-the-exponent proof that $2^{n+2} \mid (3^{2^n}-1)$ for $n \ge 1$ and
-$2^{n+1}\rad(1\cdot(3^{2^n}-1)\cdot 3^{2^n}) < 3\cdot 3^{2^n}$, yielding infinite
-counterexample sets for all $\varepsilon \le 0$ (\code{infinite\us counterexamples\us of\us nonpos})
-and refuting all three formulations at $\varepsilon = 0$ (and hence for all $\varepsilon \le 0$).
-\item \textbf{Unbounded-$c$ $S$-unit classifications via periodic congruence trees
-(Section~\ref{sec:sunit}):} a verified congruence-and-order tree checker
-(\code{SUnitCore.\allowbreak lean}) using structural-fuel binary modular exponentiation (\code{powMod})
-and capped lower-bound exponents (\code{valCap}), certifying in Lean's kernel all coprime
-positive solutions of $a + b = c$ over $S = \{2,3\}$ ($4$ canonical, $7$ ordered, $1$ hit),
-$S = \{2,3,5\}$ ($17$ canonical, $33$ ordered, $4$ hits), and $S = \{2,3,5,7\}$ ($63$
-canonical, $125$ ordered, $17$ hits, $87{,}633$ tree nodes across four role shards) with
-\emph{no upper bound on $c$}.
-\item \textbf{High-quality $abc$-hit classifications via radical-pigeonhole reflection
-(Section~\ref{sec:quality}):} a verified branch-and-bound verifier (\code{QualityCore.lean})
-that reduces $c \le C_{\max}$ quality searches to coprime smooth-bucket pairs $(u,v)$ with
-$(\rad u \cdot \rad v)^{3p} < (2v)^{2q}$, testing $159{,}611$ bucket pairs (vs.\
-$2.5 \times 10^{13}$ unpruned canonical pairs) at $C_{\max} = 10^7$ and certifying in Lean's
-kernel all triples with $q > 7/5$ up to $10^5$ ($6$ canonical hits), $q > 3/2$ up to $10^6$
-($2$ canonical hits), and $q > 8/5$ up to $10^7$ ($1$ canonical hit: Reyssat's
-$2 + 6{,}436{,}341 = 6{,}436{,}343$).
-\end{enumerate}
-Section~\ref{sec:quality} also documents the WHNF kernel-reduction bottleneck encountered
-during the $C_{\max} = 10^7$ proof---where midpoint binary search threads coupled symbolic
-endpoint expressions across $25$ iterations---and its resolution via single-accumulator
-top-down bit testing (\code{rootFloorBits}). Section~\ref{sec:tcb} summarizes the module
-inventory, external specification audit, and trusted computing base.
-
-\section{Equivalences and Conditional Consequences}\label{sec:equiv}
-
-\subsection{Exact Benchmark Definitions and Equivalences}
-Because the upstream \code{Formal\allowbreak Conjectures} repository tracks rolling Mathlib
-snapshots rather than publishing a standalone Lake package for \code{v4.35.0},
-\code{Equivalences\allowbreak And\allowbreak Consequences.\allowbreak lean} embeds the
-definitions of \code{radical}, \code{quality}, \code{max\allowbreak Prime\allowbreak Fac}, and
-the target propositions verbatim from
-\code{Formal\allowbreak Conjectures\slsh Wikipedia\slsh ABC.lean} and
-\code{Formal\allowbreak Conjectures\slsh Erdos\allowbreak Problems\slsh 977.lean} at
-commit \code{ace033\allowbreak 96d6d6} (checked modulo whitespace by
-\code{anc\slsh verify\us abc\us suite.py}):
-\begin{align*}
-  \rad(n) &:= \prod_{p \in n.\code{primeFactors}} p, &
-  \qual(a,b,c) &:= \frac{\log c}{\log \rad(abc)},
-\end{align*}
-for $n, a, b, c \in \mathbb{N}$ (using Mathlib's real logarithm $\code{Real.log}$, with
-$\code{Real.log}\ 0 = \code{Real.log}\ 1 = 0$). Writing $\mathcal{T}$ for the set of
-coprime positive triples
-\[
-  \mathcal{T} := \bigl\{(a,b,c) \in \mathbb{N}^3 \;\big|\;
-  0 < a,\, 0 < b,\, 0 < c,\, \{a,b,c\}\text{ pairwise coprime},\, a + b = c\bigr\},
-\]
-the three benchmark formulations are:
-\begin{enumerate}
-\item $\code{ABCStmt}$: for every $\varepsilon > 0$, the exceptional set
-$\mathcal{E}(\varepsilon) := \{(a,b,c) \in \mathcal{T} \mid \rad(abc)^{1+\varepsilon} < c\}$
-is finite;
-\item $\code{ABCLtConstantMulStmt}$: for every $\varepsilon > 0$, there exists $K \in \mathbb{R}$
-such that every $(a,b,c) \in \mathcal{T}$ satisfies $c < K \cdot \rad(abc)^{1+\varepsilon}$;
-\item $\code{ABCQualityStmt}$: for every $\varepsilon > 0$, the quality set
-$\mathcal{Q}(\varepsilon) := \{(a,b,c) \in \mathcal{T} \mid \qual(a,b,c) > 1+\varepsilon\}$
-is finite.
-\end{enumerate}
-
-\begin{theorem}[\code{exceptionalSet\us eq\us qualitySet}, \code{abc\us iff\us lt\us constant\us mul},
-\code{abc\us iff\us quality}, \code{lt\us constant\us mul\us iff\us quality}]\label{thm:equiv}
-For every $\varepsilon \in \mathbb{R}$ (not merely $\varepsilon > 0$), the sets
-$\mathcal{E}(\varepsilon)$ and $\mathcal{Q}(\varepsilon)$ are identical. Moreover,
-\[
-  \code{ABCStmt} \;\Longleftrightarrow\; \code{ABCLtConstantMulStmt}
-  \;\Longleftrightarrow\; \code{ABCQualityStmt}.
-\]
+\begin{theorem}\label{thm:main}
+For $S_4$ and $S_5=\sfi$ there are detecting moduli $M_4$ given by
+\eqref{eq:M} and $M_5$ specified in Appendix~\ref{app:calc}. In increasing
+prime order their valuations on $S_i$ are respectively $(11,8,5,5)$ and
+$(15,8,6,5,5)$. No detecting modulus has a smaller valuation at any of
+these primes. For either $i$ the prime construction above, using $M_i$,
+preserves $\Sol(S_i)$ and hence every quality threshold on that list.
 \end{theorem}
 
-\begin{proof}[Proof sketch in Lean]
-For $(a,b,c) \in \mathcal{T}$ we have $c = a + b \ge 2$, hence $abc \ge 2$ and
-$\rad(abc) \ge 2$ (\code{two\us le\us radical}), so $\log \rad(abc) > 0$. Clearing the
-positive denominator in $\log c / \log \rad(abc) > 1 + \varepsilon$ and exponentiating
-via \code{Real.rpow\us def\us of\us pos} yields $\mathcal{E}(\varepsilon) = \mathcal{Q}(\varepsilon)$
-for every $\varepsilon \in \mathbb{R}$, giving $\code{ABCStmt} \iff \code{ABCQualityStmt}$.
-
-For $\code{ABCStmt} \Rightarrow \code{ABCLtConstantMulStmt}$ at $\varepsilon > 0$
-(\code{abc\us imp\us lt\us constant\us mul\us at}), finiteness of $\mathcal{E}(\varepsilon)$
-allows us to set $K := 2 + \sum_{t \in \mathcal{E}(\varepsilon)} t_3$. Outside
-$\mathcal{E}(\varepsilon)$ we have $c \le \rad(abc)^{1+\varepsilon} < 2\rad(abc)^{1+\varepsilon}
-\le K\rad(abc)^{1+\varepsilon}$ since $\rad(abc)^{1+\varepsilon} \ge 1$ for $1+\varepsilon \ge 0$;
-inside $\mathcal{E}(\varepsilon)$, $c \le \sum_{t \in \mathcal{E}(\varepsilon)} t_3 < K \le K\rad(abc)^{1+\varepsilon}$.
-
-Conversely (\code{lt\us constant\us mul\us half\us imp\us abc}), a linear bound at the same
-$\varepsilon$ only yields $\rad(abc)^{1+\varepsilon} > c/K$, which does not exclude
-$c > \rad(abc)^{1+\varepsilon}$ when $K > 1$. Applying $\code{ABCLtConstantMulStmt}$ at
-$\varepsilon' = \varepsilon/2 > 0$ and setting $K' := \max(K,1) \ge 1$ gives
-$c < K' R^{1+\varepsilon/2}$ for all $(a,b,c) \in \mathcal{T}$, where $R := \rad(abc) \ge 2$.
-Any $(a,b,c) \in \mathcal{E}(\varepsilon)$ also satisfies
-$R^{\varepsilon/2} R^{1+\varepsilon/2} = R^{1+\varepsilon} < c < K' R^{1+\varepsilon/2}$;
-cancelling $R^{1+\varepsilon/2} > 0$ gives $R^{\varepsilon/2} < K'$, hence
-$R \le (K')^{2/\varepsilon}$, and therefore
-\[
-  c < K' R^{1+\varepsilon/2}
-  \le K' \bigl((K')^{2/\varepsilon}\bigr)^{1+\varepsilon/2}
-  = (K')^{2 + 2/\varepsilon}.
-\]
-Since $0 < a, b < c$, $\mathcal{E}(\varepsilon)$ is contained in the finite box
-$\{0,\dots,B\}^3$ with $B = \bigl\lceil K' ((K')^{2/\varepsilon})^{1+\varepsilon/2} \bigr\rceil$.
-\end{proof}
-
-\subsection{Conditional Asymptotic Fermat and Murty--Wong Bounds}
-
-\begin{theorem}[\code{asymptotic\us flt\us of\us abc\us one\us third}, \code{asymptotic\us flt\us of\us abc}]\label{thm:flt}
-If $\mathcal{E}(1/3)$ is finite---and in particular if $\code{ABCStmt}$ holds---then there
-exists $N_0 \in \mathbb{N}$ such that for all $n \ge N_0$ and all positive integers $x,y,z$,
-$x^n + y^n \neq z^n$.
-\end{theorem}
-
-\begin{proof}[Proof sketch in Lean]
-Let $M = \max_{(a,b,c) \in \mathcal{E}(1/3)} c$ (or $0$ if $\mathcal{E}(1/3) = \emptyset$),
-and take $N_0 = \max(4, M + 5)$. Given $x^n + y^n = z^n$ with $n \ge N_0$ and $x,y,z > 0$,
-set $g = \gcd(x,y)$ and $(x_1,y_1,z_1) = (x/g, y/g, z/g)$. Then $x_1^n + y_1^n = z_1^n \ge 2$,
-so $z_1 \ge 2$ and $(a,b,c) := (x_1^n, y_1^n, z_1^n) \in \mathcal{T}$. By
-$\rad(m^n) = \rad(m) \le m$ for $n \ge 1$ and submultiplicativity of $\rad$,
-\[
-  \rad(abc) = \rad(x_1^n y_1^n z_1^n) \le x_1 y_1 z_1 < z_1^3 = c^{3/n}.
-\]
-For $n \ge 4$, if $(a,b,c) \notin \mathcal{E}(1/3)$ then $c \le \rad(abc)^{4/3}$, so
-$c^3 \le \rad(abc)^4 \le (x_1 y_1 z_1)^4 < z_1^{12} = c^{12/n}$, contradicting $n \ge 4$
-since $c = z_1^n \ge 2^n$. Thus $(a,b,c) \in \mathcal{E}(1/3)$, forcing
-$n < 2^n \le z_1^n = c \le M < N_0$, a contradiction.
-\end{proof}
-
-For Erd\H{o}s Problem~977~\cite{MurtyWong}, let $\code{maxPrimeFac}(m)$ denote $1$ if
-$m = 1$ and the greatest prime divisor $P(m)$ of $m$ for $m \ge 2$ (matching
-\code{Nat.maxPrimeFac} in \code{FormalConjectures}), and let $m\# = \prod_{p \le m} p$
-denote Mathlib's primorial (\code{primorial}).
-
-\begin{theorem}[\code{murty\us wong\us chebyshev\us of\us abc}, \code{erdos\us 977\us factorial\us of\us abc},
-\code{murty\us wong\us sharp\us of\us abc}]\label{thm:murtywong}
-Assume $\code{ABCStmt}$.
-\begin{enumerate}
-\item For every real $\kappa < \frac{1}{2\log 2} \approx 0.7213$, we have
-$P(n!+1) > \kappa n \log n$ for all sufficiently large $n$.
-\item Consequently $P(n!+1)/n \to \infty$ as $n \to \infty$, establishing the exact
-conclusion of \code{Erdos977.\allowbreak erdos\us 977.\allowbreak variants.\allowbreak factorial}
-conditionally on $\code{ABCStmt}$.
-\item If in addition Chebyshev's upper asymptotic holds in the form
-$\log(m\#) \le (1+\theta)m$ eventually for each $\theta > 0$, then for every
-$\delta > 0$ we have $P(n!+1) > (1-\delta)n\log n$ for all sufficiently large $n$.
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}[Proof sketch in Lean]
-Apply $(1, n!, n!+1) \in \mathcal{T}$ for $n \ge 1$. Every prime dividing $n!$ satisfies
-$p \le n$, while $n!+1 \ge 2$ has no prime factor $\le n$, so $n < P := P(n!+1)$ and every
-prime factor of $1 \cdot n! \cdot (n!+1)$ is at most $P$. Hence
-$\rad(1 \cdot n! \cdot (n!+1)) \le P\#$ (\code{radical\us factorial\us succ\us le\us primorial}).
-On the lower side, given $\eta \in (0,1)$, setting $\delta := \eta/2$ and
-$k := \lfloor \delta n \rfloor$ leaves $n - k \ge (1-\delta)n$ factors in $n!$ that are each
-at least $k + 1 > \delta n$, giving
-$\log(n!) \ge (1-\delta)n(\log n + \log \delta) \ge (1-\eta)n\log n$ once
-$\delta \log n + (1-\delta)\log\delta \ge 0$ (\code{eventually\us log\us factorial\us ge}),
-without invoking Euler--Maclaurin integration. Combining $\log(n!+1) > \log(n!)$ with $\code{ABCLtConstantMulStmt}$ gives
-$(1-\eta)n\log n \le \log K_\varepsilon + (1+\varepsilon)\log(P\#)$. Mathlib's unconditional
-primorial bound $P\# \le 4^P$ (\code{primorial\us le\us 4\us pow}) immediately yields
-$\log(P\#) \le (2\log 2)P$ and hence (1) and (2); substituting the Chebyshev hypothesis
-$\log(P\#) \le (1+\theta)P$ yields (3).
-\end{proof}
-
-\section{Sharpness at $\varepsilon \le 0$}\label{sec:sharp}
-
-To certify that the hypothesis $0 < \varepsilon$ is indispensable across all three
-formulations, \code{EpsilonZeroCounterexamples.lean} formalizes the classical $2$-adic
-family $(a_n, b_n, c_n) := (1, 3^{2^n}-1, 3^{2^n})$ for $n \ge 1$.
-
-\begin{theorem}[\code{two\us pow\us add\us two\us dvd\us three\us pow\us two\us pow\us sub\us one},
-\code{three\us pow\us two\us pow\us radical\us bound}, \code{infinite\us counterexamples\us of\us nonpos},
-\code{not\us abc\us at\us zero}, \code{not\us quality\us at\us zero},
-\code{not\us lt\us constant\us mul\us at\us zero}]\label{thm:epszero}
-For every integer $n \ge 1$:
-\begin{enumerate}
-\item $2^{n+2} \mid (3^{2^n} - 1)$, and $(1, 3^{2^n}-1, 3^{2^n}) \in \mathcal{T}$.
-\item $2^{n+1}\,\rad\bigl(1 \cdot (3^{2^n}-1) \cdot 3^{2^n}\bigr) < 3 \cdot 3^{2^n}$; in
-particular, $\rad(a_n b_n c_n) < \frac{3}{2^{n+1}}\,c_n < c_n$.
-\item For every real $\varepsilon \le 0$, the exceptional set $\mathcal{E}(\varepsilon)$ is
-infinite (\code{infinite\us counterexamples\us of\us nonpos}), and at $\varepsilon = 0$ all
-three benchmark formulations fail directly: $\mathcal{E}(0)$ is infinite (\code{not\us abc\us at\us zero}),
-$\mathcal{Q}(0)$ is infinite (\code{not\us quality\us at\us zero}), and no constant
-$K \in \mathbb{R}$ satisfies $c < K \cdot \rad(abc)$ for all $(a,b,c) \in \mathcal{T}$
-(\code{not\us lt\us constant\us mul\us at\us zero}). Consequently, for every $\varepsilon \le 0$,
-$\mathcal{Q}(\varepsilon) = \mathcal{E}(\varepsilon)$ is also infinite (by Theorem~\ref{thm:equiv})
-and no constant $K$ satisfies $c < K \cdot \rad(abc)^{1+\varepsilon}$ on $\mathcal{T}$ (since
-$K' := \max(K,1) > 0$ and $\rad(abc)^{1+\varepsilon} \le \rad(abc)$ would imply
-$c < K' \rad(abc)$ at $\varepsilon = 0$).
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}[Proof sketch in Lean]
-Part~(1) is proved by induction from $n = 1$ ($8 \mid 8$) using
-$3^{2^{n+1}} - 1 = (3^{2^n} - 1)(3^{2^n} + 1)$ together with $2 \mid (3^{2^n} + 1)$
-(note that \code{two\us pow\us add\us two\us dvd\us three\us pow\us two\us pow\us sub\us one}
-is constructive and does not even use \code{Classical.choice}). Writing $3^{2^n} - 1 = 2^{n+2} k$
-with $k \ge 1$, submultiplicativity and $\rad(2^{n+2}) = 2$, $\rad(3^{2^n}) = 3$ give
-\[
-  2^{n+1}\rad(a_n b_n c_n) \le 2^{n+1}\cdot 2 \cdot \rad(k) \cdot 3
-  \le 3 \cdot 2^{n+2} k = 3(3^{2^n}-1) < 3 \cdot 3^{2^n}.
-\]
-Injectivity of $n \mapsto 3^{2^n}$ makes $\{(a_n,b_n,c_n) : n \ge 1\} \subseteq \mathcal{E}(0)$
-infinite; for $\varepsilon \le 0$, $\rad(abc) \ge 1$ gives
-$\rad(abc)^{1+\varepsilon} \le \rad(abc)^1 < c$, so $\mathcal{E}(0) \subseteq \mathcal{E}(\varepsilon)$.
-Finally, $c_n / \rad(a_n b_n c_n) > 2^{n+1}/3 \to \infty$ refutes any uniform linear
-constant $K$ at $\varepsilon = 0$.
-\end{proof}
-
-\section{Unbounded-$c$ $S$-Unit Classifications via Periodic Congruence Trees}\label{sec:sunit}
-
-Let $S$ be a finite set of primes. Classifying all coprime positive triples $a + b = c$
-whose prime factors lie in $S$---with \emph{no upper bound on $c$}---is the classical
-two-term $S$-unit equation over $\mathbb{Q}$. While de~Weger~\cite{deWeger} and von~K\"anel
-and Matschke~\cite{vonKanelMatschke} solve general $S$-unit equations via Baker's method
-and LLL or modular curves, Brenner and Foster~\cite{BrennerFoster} observed that for small
-prime sets $S$, finite trees of local congruences close every infinite exponent family
-purely elementarily. In \code{SUnitCore.lean} we turn this observation into a general,
-reflective Lean~4 verifier that avoids large-exponent integer arithmetic on infinite
-progression branches inside \code{decide +kernel}.
-
-\subsection{Role Decomposition and Certificate Semantics}
-Let $S = [p_0,\dots,p_{r-1}]$ be a list of primes. By pairwise coprimality of $(a,b,c)$,
-each prime $p_i \in S$ divides at most one of $a$, $b$, or $c$. Theorem~\code{decomp} in
-\code{SUnitCore.lean} proves that every coprime positive triple $a + b = c$ supported on
-$S$ arises from at least one \emph{role vector} $R \in \{0,1,2,3\}^r$ (where roles
-$0,1,2,3$ mean ``divides $a$'', ``divides $b$'', ``divides $c$'', and ``absent'',
-respectively) and an exponent vector $E = [e_0,\dots,e_{r-1}] \in \mathbb{N}^r$ satisfying
-the root constraint \code{rootCs R}: $e_i = 0$ if $R_i = 3$, and $e_i \in 1 + \mathbb{N}$
-if $R_i \in \{0,1,2\}$. This partitions the unbounded search space into $4^{|S|}$ root
-problems ($16$ for $\{2,3\}$, $64$ for $\{2,3,5\}$, and $256$ for $\{2,3,5,7\}$).
-
-At each tree node, each coordinate $e_i$ is constrained by a clause $c_i : \code{Cn}$,
-either exact ($\code{Cn.ex}\ e$, meaning $e_i = e$) or an arithmetic progression
-($\code{Cn.ar}\ b\ s$, meaning $\exists k \in \mathbb{N},\; e_i = b + ks$). A certificate
-tree (\code{Cert}) has five constructors:
-\begin{itemize}
-\item \code{Cert.peel i c0 c1}: branches a progression $\code{ar}\ b\ s$ at index $i$
-into the base case $\code{ex}\ b$ (checked by \code{c0}) and the shifted progression
-$\code{ar}\ (b+s)\ s$ (checked by \code{c1});
-\item \code{Cert.split i d [ch\us 0,\dots,ch\us{d-1}]}: partitions $\code{ar}\ b\ s$ at
-index $i$ modulo $d \ge 1$ into the $d$ subprogressions $\code{ar}\ (b + j s)\ (d s)$
-for $0 \le j < d$;
-\item \code{Cert.leaf}: requires every constraint to be exact ($\code{allEx}$) and checks
-that the resulting concrete triple $(a,b,c)$ either violates $a \le b \wedge a + b = c$
-or belongs to the candidate solution list \code{sols};
-\item \code{Cert.order}: refutes a node by size monotonicity;
-\item \code{Cert.refute m}: refutes a node modulo $m \ge 2$.
-\end{itemize}
-
-\subsection{Bounded-Modulus Congruence Checks and Capped Order Bounds}
-In $S = \{2,3,5,7\}$, splitting multiplicative orders modulo auxiliary primes $q \equiv 1$
-produces progression steps $s$ in the thousands (with moduli up to $m = 28{,}351$) and
-peeled base exponents $b > 20$. Evaluating $p^{b+s}$ directly in $\mathbb{N}$ before
-reducing modulo $m$ would allocate multi-kilobyte integers across thousands of progression
-nodes. Instead, \code{SUnitCore.lean} separates terminal leaf evaluation (where all active
-exponents are exact, with $e \le 15$ and $c \le 4{,}375$ on $\{2,3,5,7\}$ solutions) from
-infinite progression pruning via two elementary devices:
-\begin{enumerate}
-\item \emph{Structural-fuel modular exponentiation and one-step periodicity:}
-\code{powMod m p e} computes $(p^e) \bmod m$ by binary squaring with structural fuel $64$
-(\code{powMod\us eq}), and \code{prodRoleMod} reduces every intermediate product modulo
-$m \le 28{,}351$. Lemma~\code{pow\us modEq\us of\us step} proves by induction on $k$ that a
-\emph{single} congruence check $p^{b+s} \equiv p^b \pmod m$ implies
-$p^{b+ks} \equiv p^b \pmod m$ for \emph{all} $k \in \mathbb{N}$. Thus \code{Cert.refute m}
-need only verify $\code{powMod}\ m\ p_i\ (b_i + s_i) = \code{powMod}\ m\ p_i\ b_i$ on each
-active progression and $(a_0 + b_0) \bmod m \neq c_0 \bmod m$ at the base residues.
-\item \emph{Capped progression lower bounds (\code{valCap}):} on $\code{ar}\ b\ s$ we define
-$\code{valCap} = \min(b, 20) \le b \le b + ks$ (\code{valCap\us le\us of\us sat}), while
-evaluating exact clauses $\code{ex}\ e$ at their exact exponent $e$. Whenever all primes
-dividing $c$ are exact ($\code{roleEx}\ R\ cs\ 2 = \code{true}$), replacing progression
-exponents in $a$ and $b$ by $\min(b_i, 20)$ gives a sound lower bound $a_0 + b_0 \le a + b$;
-if $c < a_0 + b_0$, no extension satisfies $a + b = c$ (\code{orderOK}). Symmetrically, if
-all primes dividing $a$ and $b$ are exact and $a + b < c_0$, or all primes dividing $b$ are
-exact and $b < a_0$, the branch closes without evaluating $p^{b_i}$ for progression bases
-$b_i > 20$.
-\end{enumerate}
-
-Combining \code{check\us sound} and \code{decomp} yields the master completeness theorem
-\code{complete\us le\us of\us check}. For $S = \{2,3,5,7\}$, we split the $256$ role trees by the
-role $x \in \{0,1,2,3\}$ of the prime $2$ across four parallel modules
-\code{SUnit2357\allowbreak Shard0.\allowbreak lean} through \code{SUnit2357\allowbreak Shard3.\allowbreak lean} so that \code{lake build} checks
-the four shards concurrently across CPU cores.
-
-\begin{table}[t]
+\begin{table}[h]
 \centering
-\caption{Unbounded-$c$ $S$-unit classifications in Lean~4 (\code{SUnitCertificates.lean}).
-All counts cover every $c \in \mathbb{N}$ without height bounds.}\label{tab:sunit}
-\footnotesize
-\setlength{\tabcolsep}{4.2pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
-Prime set $S$ & Role trees & Tree nodes & Max depth & Max $m$ & Sols ($a \le b$) & Ordered & $abc$-hits ($a \le b$) \\
-\midrule
-$\{2,3\}$     & $16$  & $47$     & $8$  & $8$      & $4$  & $7$   & $1$ \\
-$\{2,3,5\}$   & $64$  & $3{,}265$  & $28$ & $2{,}916$  & $17$ & $33$  & $4$ \\
-$\{2,3,5,7\}$ & $256$ & $87{,}633$ & $53$ & $28{,}351$ & $63$ & $125$ & $17$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{theorem}[\code{S23\us iff}, \code{S235\us iff}, \code{S2357\us iff},
-\code{abc\us hits\us 23}, \code{abc\us hits\us 235}, \code{abc\us hits\us 2357}]\label{thm:sunit}
-Let $S \in \bigl\{\{2,3\}, \{2,3,5\}, \{2,3,5,7\}\bigr\}$. In Lean~4, for all
-$a,b,c \in \mathbb{N}$,
-\[
-  \bigl(0 < a \wedge 0 < b \wedge \code{Nat.Coprime}\ a\ b \wedge a + b = c \wedge
-  (a * b * c).\code{primeFactors} \subseteq S\bigr) \;\Longleftrightarrow\; (a,b,c) \in L_S,
-\]
-where $L_S = \code{symmExpand}(L_S^{\le})$ expands the explicit canonical ($a \le b$) list
-\code{S23SolsLE} ($4$ triples, $7$ ordered in \code{S23Sols}), \code{S235SolsLE} ($17$
-triples, $33$ ordered in \code{S235Sols}~\cite[Sections~2--3]{BrennerFoster}), or
-\code{S2357SolsLE} ($63$ triples, $125$ ordered in
-\code{S2357Sols}~\cite[Section~6, Table~IV]{deWeger}, \cite[Section~7]{vonKanelMatschke});
-see Table~\ref{tab:sunit}. Imposing $a \le b$ and $\rad(abc) < c$ yields the exact
-iff-classifications \code{abc\us hits\us 23\slsh 235\slsh 2357}:
-\begin{itemize}
-\item for $\{2,3\}$, the unique $abc$-hit $(1,8,9)$;
-\item for $\{2,3,5\}$, the $4$ hits $(1,8,9)$, $(5,27,32)$, $(1,80,81)$, and $(3,125,128)$;
-\item for $\{2,3,5,7\}$, the $17$-element list \code{S2357Hits}: the four above together
-with $(1,48,49)$, $(1,63,64)$, $(32,49,81)$, $(1,224,225)$, $(2,243,245)$, $(7,243,250)$,
-$(81,175,256)$, $(100,243,343)$, $(32,343,375)$, $(49,576,625)$, $(5,1024,1029)$,
-$(1,2400,2401)$, and $(1,4374,4375)$ ($q \approx 1.56789$).
-\end{itemize}
-\end{theorem}
-
-\section{High-Quality $abc$-Hit Enumeration via Radical-Pigeonhole Reflection}\label{sec:quality}
-
-When the prime support of $abc$ is unrestricted, classifying all triples with
-$\qual(a,b,c) > 1 + \varepsilon$ over \emph{all} $c \in \mathbb{N}$ is equivalent to
-resolving the open $abc$ conjecture at $\varepsilon$ (Theorem~\ref{thm:equiv}; note that at
-fixed $\varepsilon > 0$ an explicit exhaustive hit list is strictly stronger than mere
-finiteness). For any rational threshold $p/q \ge 1$ and explicit height bound
-$c \le C_{\max}$, the classification problem is finite, yet unpruned pair scanning is
-infeasible in-kernel: at $C_{\max} = 10^7$, there are $\lfloor C_{\max}^2 / 4 \rfloor =
-2.5 \times 10^{13}$ canonical pairs $1 \le a \le b$ with $a + b \le C_{\max}$ (and
-$\binom{C_{\max}}{2} \approx 5.0 \times 10^{13}$ ordered positive pairs). Following the
-radical-bucket philosophy of Nitaj~\cite{Nitaj} and Palenstijn~\cite[Chapters~3--4]{Palenstijn},
-we prove an elementary pigeonhole reduction suitable for direct kernel reflection.
-
-\subsection{Rational Bridge and Radical-Pigeonhole Reduction}
-First, Lemma~\code{quality\us gt\us div\us iff} eliminates real logarithms and floating-point
-approximations prior to kernel reflection: for $a,b > 0$, $a + b = c$, and $q > 0$,
-\[
-  \qual(a,b,c) > \frac{p}{q} \;\Longleftrightarrow\; \rad(abc)^p < c^q.
-\]
-Second, for pairwise coprime $(a,b,c)$ with $a + b = c$, \code{radical\us triple\us of\us coprime}
-proves $\rad(abc) = \rad(a)\rad(b)\rad(c)$. Multiplying the three pairwise radical products
-gives the identity
-\[
-  \bigl(\rad(a)\rad(b)\bigr)\bigl(\rad(a)\rad(c)\bigr)\bigl(\rad(b)\rad(c)\bigr)
-  = \rad(abc)^2.
-\]
-Raising both sides to the $p$-th power yields our core branch-and-bound reduction:
-
-\begin{lemma}[\code{pigeonhole\us pair}]\label{lem:pigeonhole}
-Let $0 < a \le b$, $\gcd(a,b) = 1$, $a + b = c \le C_{\max}$, and $0 < q \le p$. If
-$\rad(abc)^p < c^q$ and $C_{\max}^{2q} \le (B+1)^{3p}$, then there exist integers
-$1 \le u < v \le C_{\max}$ with $\gcd(\rad(u),\rad(v)) = 1$ such that:
-\begin{enumerate}
-\item $\rad(u)\rad(v) \le B$ and $\bigl(\rad(u)\rad(v)\bigr)^{3p} < (2v)^{2q}$; and
-\item either $u + v = c \le C_{\max}$ and $(a,b,c) = (u,v,u+v)$ (sum case $w = u + v$), or
-$v = c > u$ and $\{a,b\} = \{u, v - u\}$ (difference case $w = v - u > 0$).
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-First, $a < b$: if $a = b$, then $\gcd(a,b) = 1$ forces $a = b = 1$ and $c = 2$, so
-$\rad(1\cdot 1\cdot 2)^p = 2^p \ge 2^q = c^q$ since $q \le p$, contradicting
-$\rad(abc)^p < c^q$ (indeed, $(a,b,c) = (1,1,2)$ with $C_{\max}=2$, $p=3$, $q=4$, $B=1$
-shows that $q \le p$ cannot be omitted). Hence the three pairs $(a,b)$, $(a,c)$, $(b,c)$
-all satisfy $1 \le u < v \le C_{\max}$. If all three pairs satisfied
-$(\rad u \cdot \rad v)^3 > \rad(abc)^2$, multiplying them would contradict
-$(\rad a\cdot\rad b)(\rad a\cdot\rad c)(\rad b\cdot\rad c) = \rad(abc)^2$. Picking a pair
-$(u,v)$ with $(\rad u \cdot \rad v)^3 \le \rad(abc)^2$ gives
-$(\rad u \cdot \rad v)^{3p} \le \rad(abc)^{2p} < c^{2q}$. Since $c = u + v < 2v$ or
-$c = v < 2v$, we have $c < 2v$ and $c \le C_{\max}$, so
-$(\rad u \cdot \rad v)^{3p} < (2v)^{2q}$ and
-$(\rad u \cdot \rad v)^{3p} < C_{\max}^{2q} \le (B+1)^{3p}$, forcing $\rad(u)\rad(v) \le B$.
-\end{proof}
-
-At $C_{\max} = 10^7$ and $p/q = 8/5$, Lemma~\ref{lem:pigeonhole} gives
-$B = \lfloor (10^{70} - 1)^{1/24} \rfloor = 825$. Instead of scanning $2.5 \times 10^{13}$
-canonical pairs $(a,b)$, the verifier generates smooth integers $n \le 10^7$ with
-$\rad(n) \le 825$, groups them by radical $r = \rad(n) \le 825$, and inspects bucket pairs
-$(r_u, r_v)$ with $r_u r_v \le 825$, $\gcd(r_u, r_v) = 1$, and
-$(r_u r_v)^{24} < (2v)^{10}$---evaluating $159{,}611$ smooth pairs $(u,v)$ (each testing up
-to two completions $w \in \{u+v, v-u\}$), a $1.57 \times 10^8$-fold reduction in candidate-pair
-cardinality relative to unpruned canonical pairs (Table~\ref{tab:regimes}).
-
-\begin{table}[t]
-\centering
-\caption{Parameters and candidate-pair counts of the radical-pigeonhole verifier across
-the three certified regimes ($K = 8$ parallel shards each; ``Pair ratio'' compares unpruned
-canonical pairs $\lfloor C_{\max}^2 / 4 \rfloor$ against tested bucket pairs $(u,v)$).}\label{tab:regimes}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
-\toprule
-Threshold $p/q$ & $C_{\max}$ & Canonical pairs & Bound $B$ & $P_{\max}$ & Tested $(u,v)$ & Pair ratio & Hits ($a\le b$) \\
-\midrule
-$7/5 = 1.4$ & $100{,}000$    & $2.5 \times 10^9$  & $240$ & $317$   & $11{,}995$  & $2.1 \times 10^5\times$ & $6$ \\
-$3/2 = 1.5$ & $1{,}000{,}000$  & $2.5 \times 10^{11}$ & $464$ & $1{,}009$ & $46{,}826$  & $5.3 \times 10^6\times$ & $2$ \\
-$8/5 = 1.6$ & $10{,}000{,}000$ & $2.5 \times 10^{13}$ & $825$ & $3{,}163$ & $159{,}611$ & $1.6 \times 10^8\times$ & $1$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Kernel WHNF Engineering and AST-Size Control}
-Even with $159{,}611$ candidate pairs $(u,v)$, executing the residual check on
-$w \in \{u+v, v-u\}$ inside Lean~4's C++ kernel reducer (\code{decide +kernel}) required
-eliminating four distinct sources of symbolic overhead in \code{QualityCore.lean}:
-\begin{enumerate}
-\item \emph{Eliminating proof-term allocation in conditionals:} in Lean~4, \code{if h : P}
-and even \code{if (b : Bool)} elaborate through \code{@ite}, constructing \code{Decidable}
-witness terms during reduction. Every hot-path branch in \code{QualityCore.lean} uses
-\code{Bool.cond} directly on the kernel primitives \code{Nat.ble} and \code{Nat.beq}.
-\item \emph{Witness-based coprimality (\code{notCoprimeByGcd}):} \code{Nat.gcd} in Mathlib
-reduces through \code{WellFounded.fix}. Instead, to filter non-coprime bucket radicals
-$(r_u, r_v)$, a fueled Euclidean loop \code{gcdAux} computes a candidate divisor $g$ and
-verifies $\code{Nat.ble}\ 2\ g \mathbin{\&\&} \code{Nat.beq}\ (r_u \bmod g)\ 0
-\mathbin{\&\&} \code{Nat.beq}\ (r_v \bmod g)\ 0$; soundness (\code{notCoprimeByGcd\us sound})
-is three lines and never unfolds \code{gcdAux}'s termination proof.
-\item \emph{Top-down bit accumulation (\code{rootFloorBits}) vs.\ midpoint binary search:}
-for each candidate $(u,v)$, the verifier computes the integer ceiling root
-$t = \lceil c^{q/p} \rceil$ and checks whether $r_u r_v \rad(w) \ge t$ via early-exit
-trial division up to $P_{\max} \ge \sqrt{C_{\max}}$ (\code{radGeAux\us sound}), using
-continuation helpers (\code{withNat}) to share quotient computations in \code{gcdAux},
-\code{mulPows}, and \code{stripPow}. In our initial prototype, implementing
-$\lceil c^{q/p} \rceil$ by $25$-step midpoint binary search \code{mid := (lo + hi) / 2}
-stalled single-shard kernel builds past $8$ minutes at $C_{\max} = 10^7$: because
-\code{Bool.cond} reduces only its boolean guard to WHNF and returns the chosen branch
-without normalizing its argument expressions, threading two coupled symbolic endpoints
-\code{(lo, hi)} through \code{(lo + hi) / 2} builds deeply nested arithmetic terms across
-iterations. Replacing midpoint search with single-accumulator top-down bit testing
-(\code{rootFloorBits}),
-\[
-  \code{tryVal} := \code{acc} + 2^b, \qquad
-  \code{acc'} := \code{cond}\ (\code{blt}\ (\code{tryVal}^p)\ \code{target})\ \code{tryVal}\ \code{acc}
-\]
-from $b = 24$ down to $0$ (with base return \code{acc + 1}), threads a single accumulator
-through at most $25$ literal power-of-two additions and completes each shard in roughly
-$45$ seconds on an Apple M-series core.
-\item \emph{Pre-materialized bucket tables and converse witnesses:} \code{Quality\allowbreak Data.\allowbreak lean}
-stores the smooth-bucket lists \code{Buckets240}, \code{Buckets464}, and \code{Buckets825}
-as flat literal chunks joined by \code{List.\allowbreak append}; \code{Quality\allowbreak Certificates.\allowbreak lean}
-verifies \code{eqBuckets (genBuckets ...) Buckets* = true} \emph{once} per regime
-(\code{eqBuckets\us sound}), and the eight shard modules \code{Quality\allowbreak Shard0.\allowbreak lean}
-through \code{Quality\allowbreak Shard7.\allowbreak lean} check residue slices of the outer bucket loop
-concurrently across OS processes (\code{runVerify\allowbreak ShardsOn\us complete}).
-For the converse direction, each output triple carries a \code{HitCert} record containing a
-B\'ezout pair $(x,y)$ witnessing $|xa - yb| = 1$ together with the sorted prime-power
-factorization of $abc$, verified in milliseconds by \code{checkHitCert\us sound}.
-\end{enumerate}
-
-\begin{table}[t]
-\centering
-\caption{All kernel-certified canonical ($a \le b$) high-quality $abc$-triples across the
-three regimes (\code{QualityCertificates.lean}).}\label{tab:hits}
+\caption{The starting lists and the congruence tests. Ordered counts
+include both orders of unequal summands.}\label{tab:start}
 \small
-\begin{tabular}{@{}rrrllrr@{}}
+\begin{tabular}{@{}lrrrrl@{}}
 \toprule
-$a$ & $b$ & $c$ & Prime factorizations $(a,\; b,\; c)$ & $\rad(abc)$ & $q(a,b,c)$ & Regimes \\
+Support & Canonical & Ordered & Hits & Max $c$ & Evidence for \eqref{eq:detect}\\
 \midrule
-$3$ & $125$ & $128$ & $(3,\; 5^3,\; 2^7)$ & $30$ & $1.42657$ & $>7/5$ \\
-$1$ & $2{,}400$ & $2{,}401$ & $(1,\; 2^5\cdot 3\cdot 5^2,\; 7^4)$ & $210$ & $1.45567$ & $>7/5$ \\
-$1$ & $4{,}374$ & $4{,}375$ & $(1,\; 2\cdot 3^7,\; 5^4\cdot 7)$ & $210$ & $1.56789$ & $>7/5,\; >3/2$ \\
-$37$ & $32{,}768$ & $32{,}805$ & $(37,\; 2^{15},\; 3^8\cdot 5)$ & $1{,}110$ & $1.48291$ & $>7/5$ \\
-$343$ & $59{,}049$ & $59{,}392$ & $(7^3,\; 3^{10},\; 2^{11}\cdot 29)$ & $1{,}218$ & $1.54708$ & $>7/5,\; >3/2$ \\
-$7{,}168$ & $78{,}125$ & $85{,}293$ & $(2^{10}\cdot 7,\; 5^7,\; 3^8\cdot 13)$ & $2{,}730$ & $1.43501$ & $>7/5$ \\
-\midrule
-$2$ & $6{,}436{,}341$ & $6{,}436{,}343$ & $(2,\; 3^{10}\cdot 109,\; 23^5)$ & $15{,}042$ & $1.62991$ & $>8/5$ \\
+$S_4$ &63 &125 &17 &4,375 &Lean and finite calculation\\
+$S_5$ &190 &379 &39 &18,225 &Finite calculation\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{theorem}[\code{abc\us quality\us gt\us 7\us 5\us le\us 100000\us iff},
-\code{abc\us quality\us gt\us 3\us 2\us le\us 1000000\us iff},
-\code{abc\us quality\us gt\us 8\us 5\us le\us 10000000\us iff}]\label{thm:quality}
-Let $(a,b,c) \in \mathcal{T}$ be a pairwise coprime positive triple with $a + b = c$
-(Table~\ref{tab:hits}):
-\begin{enumerate}
-\item If $c \le 100{,}000$, then $\qual(a,b,c) > 7/5$ holds if and only if $(a,b,c)$
-(up to swapping $a$ and $b$) is one of the $6$ canonical triples in \code{Hits14\us 100k}
-($12$ ordered triples).
-\item If $c \le 1{,}000{,}000$, then $\qual(a,b,c) > 3/2$ holds if and only if $(a,b,c)$
-(up to swapping $a$ and $b$) is $(1, 4374, 4375)$ or $(343, 59049, 59392)$ ($4$ ordered
-triples).
-\item \textbf{(Uniqueness of Reyssat's triple up to $10^7$.)} If $c \le 10{,}000{,}000$,
-then $\qual(a,b,c) > 8/5$ holds if and only if $(a,b,c) = (2, 6436341, 6436343)$ or
-$(a,b,c) = (6436341, 2, 6436343)$.
-\end{enumerate}
+The second result replaces the requirement that every later prime be
+$1$ modulo every earlier one by membership in much larger subgroups.
+Let $\pi(X)$ be the number of primes up to $X$. All logarithms are natural.
+
+\begin{theorem}\label{thm:many}
+Fix either support $S=S_i$. Put $d=2^{v_2(M_i)}$, so that $d=2048$ or
+$32768$. There is a set $\mathcal P$ of primes outside $S$, of positive
+relative natural density $\delta$ among the primes. Put
+$N=|\mathcal P\cap[1,X]|$. For each fixed $0<\epsilon<1/3$ and uniformly for
+\[
+          1\le k\le (1/3-\epsilon)\frac{\log X}{\log d},
+\]
+the number of ordered distinct tuples from $\mathcal P\cap[1,X]$ satisfying
+\begin{equation}\label{eq:edges}
+             p_j\bmod p_i\in(\FF_{p_i}^{\times})^d\qquad(i<j)
+\end{equation}
+is $(1+o(1))N^k d^{-\binom{k}{2}}$. Every such tuple satisfies
+$\Sol(S\cup\{p_1,\ldots,p_k\})=\Sol(S)$.
+Consequently, for fixed $k$ the lower proportion of preserving tuples among
+all ordered distinct prime tuples up to $X$ is at least
+$\delta^k d^{-\binom{k}{2}}>0$. There also exists an infinite set $T$ of
+additional primes with $\Sol(S\cup T)=\Sol(S)$ and
+\begin{equation}\label{eq:limsup}
+           \limsup_{X\to\infty}\frac{|T\cap[1,X]|}{\log X}
+                  \ \ge\ \frac{1}{3\log d}.
+\end{equation}
 \end{theorem}
 
-Notably, the two canonical hits $(1, 2400, 2401)$ and $(1, 4374, 4375)$ in
-Theorem~\ref{thm:quality}(1)--(2) coincide with the two largest $abc$-hits in our
-unbounded $\{2,3,5,7\}$-unit classification (Theorem~\ref{thm:sunit}), cross-checking the
-two independent formalizations on their overlap.
+The order in \eqref{eq:edges} is the order of the tuple. The formula
+counts tuples satisfying a sufficient condition. Other tuples may preserve
+the list as well. The distinction between a proportion of tuples and the
+density of one infinite set is essential.
 
-\section{Trusted Base, Verification Inventory, and Scope}\label{sec:tcb}
+\subsection*{Relation to earlier work}
+For the smaller starting set $\{2\}$, Best et al.~\cite[Proposition~1.1]{Best}
+classify the individual additions $q>3$ using the Fermat and Mersenne
+prime conditions. Here we allow simultaneous additions to starting sets
+that already have many nontrivial solutions.
 
-Table~\ref{tab:inventory} summarizes the 21 Lean~4.35.0 modules in \code{anc\slsh lean\slsh}
-(5,566 lines total). Running \code{lake build} compiles all 2,130 build targets with zero
-\code{sorry}, zero \code{admit}, zero \code{native\us decide}, and zero custom \code{axiom}
-declarations. The audit module \code{AxiomAudit.lean} invokes \code{\#print axioms} on all
-42 main theorems across Sections~\ref{sec:equiv}--\ref{sec:quality} (saved in
-\code{anc\slsh lean\slsh AxiomAudit-output.txt} and checked by
-\code{anc\slsh lean\slsh scripts\slsh check\us axioms.py}); every declaration depends only
-on \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+The finite lists are classical. See Brenner and Foster~\cite{BrennerFoster},
+de Weger~\cite{deWeger} and von K\"anel and Matschke~\cite[Theorem~A]{vonKanelMatschke}.
+The last reference gives $4,17,63,190$ for the first two through five primes,
+respectively, counting $S$-unit solutions modulo symmetry. A representative
+in our convention is $(a/c,b/c)$ with $a\le b$. Congruence methods for
+exponential equations have a long history. Our focus is the extra information
+in a certificate of \eqref{eq:detect} and how to use it to enlarge $S$.
+The prior Lean development~\cite{Original} supplied exact classifications,
+bounded searches and conditional deductions. We retain those results in
+Sections~\ref{sec:trees} and~\ref{sec:quality} and Appendix~\ref{app:abc}.
+Theorem~\ref{thm:many} is proved by classical methods. Proposition~\ref{prop:pasten}
+gives a density-one conclusion for smaller tuples assuming a recent
+height estimate. No part of Theorems~\ref{thm:main} or~\ref{thm:many}
+depends on this estimate.
 
-\begin{table}[t]
+\section{What a detecting modulus buys}\label{sec:transfer}
+
+\begin{lemma}[Transfer]\label{lem:transfer}
+Suppose $M$ detects equality on $S$, and let $p_1,p_2,\ldots$ be distinct
+primes outside $S$, in a finite or infinite sequence. Suppose $p_i\equiv1
+\pmod M$ for all $i$. For each $i$ let $H_i$ be a subgroup of
+$\FF_{p_i}^{\times}$ containing the residues of all $p_j$ with $j>i$.
+If for every $(A,B,C)\in\Sol(S)$ the residues
+\begin{equation}\label{eq:forbid}
+           C/A,\qquad C/B,\qquad -B/A
+\end{equation}
+are outside $H_i$ for every $i$, then adjoining these primes preserves
+$\Sol(S)$.
+\end{lemma}
+\begin{proof}
+Write a solution as $Ax+By=Cz$, with the upper-case factors supported on
+$S$ and the lower-case factors supported on the new primes. The upper-case
+factors are pairwise coprime. Reduction modulo $M$ gives $A+B=C$ by
+detection. Interchange the two summands if necessary to get $A\le B$.
+
+If $xyz>1$, take the first $p_i$ in the sequence dividing $xyz$.
+It divides just one of $x,y,z$. The other two are units in $H_i$. For
+$p_i\mid x$, reduction gives $C/B=y/z\in H_i$. For $p_i\mid y$ it gives
+$C/A=x/z\in H_i$. For $p_i\mid z$ it gives $-B/A=x/y\in H_i$.
+Each possibility contradicts \eqref{eq:forbid}.
+\end{proof}
+
+With $H_i=\{1\}$ none of the forbidden residues is $1$, since that would
+force $p_i$ to divide $B$, $A$ or $C$. Dirichlet's theorem supplies a
+prime at each stage of the construction in Section~1. The same proof
+shows that $M\prod_{i\le k}p_i$ detects equality on the enlarged finite
+support. Indeed one can start with the congruence modulo this product
+and perform every reduction in the proof.
+
+For a concrete example, $p_1=2M_4+1$ and $p_2=27M_4p_1+1$ are
+primes. Thus $\sfo\cup\{p_1,p_2\}$ has exactly 63 canonical solutions.
+The witnesses $g=82,61$, respectively, have order $p_i-1$ modulo $p_i$.
+To verify this, factor $p_i-1$ using the schedule in
+Appendix~\ref{app:calc} and the already checked $p_1$ for the second
+case. Check $g^{p_i-1}\equiv1$ and $g^{(p_i-1)/r}\not\equiv1$ modulo
+$p_i$ for every prime divisor $r$ of $p_i-1$. The resulting order
+forces primality by the size of the unit group. The short script
+\code{chain.py} gives both checks.
+
+One cannot simply adjoin a whole progression. For example $12$ detects
+equality on $\{2\}$. If $2$ divides a summand the congruence fails modulo
+$3$, and if it divides $C$, reduction modulo $4$ forces $C=2$. The
+all-ones triple fails too. Yet both $37$ and $73$ are $1$ modulo $12$,
+and $1+73=2\cdot37$ is new.
+
+\begin{proposition}[Necessary valuations]\label{prop:necessary}
+If $M$ detects equality on $S$ and $(a,b,c)\in\Sol(S)$, then
+\[
+                  v_p(M)\ge 1+v_p(abc) \qquad(p\in S).
+\]
+\end{proposition}
+\begin{proof}
+Write $M=p^t m$ with $(p,m)=1$. If $t\le e=v_p(abc)$, choose the term
+carrying $p^e$, or any term when $e=0$. Multiply just that term by $p^h$
+with $h>0$ and $p^h\equiv1\pmod m$ (take $h=1$ for $m=1$).
+The term keeps its residue modulo both $m$ and $p^t$. Pairwise
+coprimality persists, but the equality fails.
+\end{proof}
+
+\begin{table}[h]
 \centering
-\caption{Module inventory of \code{AbcFormalProofs} (\code{anc\slsh lean\slsh}, Lean~4.35.0,
-Mathlib \code{v4.35.0}).}\label{tab:inventory}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{0.37\textwidth}rp{0.50\textwidth}@{}}
+\caption{Witnesses forcing the support valuations of $M_i$. Each entry
+has the exact exponent one below the claimed valuation.}\label{tab:witness}
+\begin{tabular}{@{}rll@{}}
 \toprule
-Module(s) & Lines & Principal declarations \\
+$p$ & $S_4$ & $S_5$\\
 \midrule
-\code{Equivalences\allowbreak And\allowbreak Consequences.lean} & 840 & \code{abc\us iff\us lt\us constant\us mul}, \code{asymptotic\us flt\us of\us abc}, \code{erdos\us 977\us factorial\us of\us abc} \\
-\code{EpsilonZero\allowbreak Counterexamples.lean} & 287 & \code{three\us pow\us two\us pow\us radical\us bound}, \code{infinite\us counterexamples\us of\us nonpos} \\
-\code{SUnitCore.lean} & 557 & \code{powMod\us eq}, \code{check\us sound}, \code{decomp}, \code{complete\us le\us of\us check} \\
-\code{SUnitData.lean}, \code{SUnit2357\allowbreak Shard0..3} & 427 & \code{S23Table}, \code{S235Table}, \code{cert2357\us 0}--\code{cert2357\us 3} ($90{,}945$ nodes) \\
-\code{SUnit\allowbreak Certificates.lean} & 332 & \code{S23\us iff}, \code{S235\us iff}, \code{S2357\us iff}, \code{abc\us hits\us 2357} \\
-\code{QualityCore.lean} & 1,158 & \code{quality\us gt\us div\us iff}, \code{pigeonhole\us pair}, \code{runVerify\allowbreak ShardsOn\us complete} \\
-\code{QualityData.lean}, \code{Quality\allowbreak Shard0..7} & 1,655 & \code{Buckets240\slsh 464\slsh 825}, \code{Certs14\slsh 15\slsh 16}, \code{q14\slsh 15\slsh 16\us sh0}--\code{sh7} \\
-\code{Quality\allowbreak Certificates.lean} & 254 & \code{abc\us quality\us gt\us 7\us 5\us le\us 100000\us iff}, \code{abc\us quality\us gt\us 8\us 5\us le\us 10000000\us iff} \\
-\code{AxiomAudit.lean} & 56 & \code{\#print axioms} audit of 42 theorems \\
+2 & $5+1024=1029$ & $49+16335=16384$\\
+3 & $1+4374=4375$ & $1+4374=4375$\\
+5 & $49+576=625$ & $648+3125=3773$\\
+7 & $1+2400=2401$ & $1+2400=2401$\\
+11 & & $3584+14641=18225$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection*{Trusted base and independent verification}
-The trusted computing base of our theorems consists of:
-\begin{enumerate}
-\item the Lean~4.35.0 kernel~\cite{Lean4}, including its in-kernel boolean evaluator used
-by \code{decide +kernel} (but \emph{excluding} the Lean-to-C compiler trusted by
-\code{native\us decide});
-\item the definitions of \code{Nat.Prime}, \code{Nat.primeFactors}, \code{Nat.Coprime},
-\code{Nat.factorial}, \code{primorial}, \code{Real.log}, \code{Real.rpow}, and
-\code{Filter.Tendsto} in Mathlib \code{v4.35.0}~\cite{Mathlib}; and
-\item external specification fidelity: because \code{Abc\allowbreak Formal\allowbreak Proofs}
-does not import \code{Formal\allowbreak Conjectures} via Lake, token parity between our local
-definitions and \code{Formal\allowbreak Conjectures} commit \code{ace033\allowbreak 96d6d6}
-(\code{ABC.lean} SHA-256 prefix \code{e05d9e\allowbreak e80f0e}, \code{977.lean} prefix
-\code{ff746d\allowbreak 4fb88e}) is verified externally by
-\code{anc\slsh verify\us abc\us suite.py}.
-\end{enumerate}
-As an independent check outside Lean, the standalone Python~3 script
-\code{anc\slsh verify\us abc\us suite.py} (using only the Python standard library) checks
-source hygiene across all 21 \code{.lean} files, verifies exact normalized statement parity
-with \code{FormalConjectures}, parses and independently re-verifies all 336 congruence and
-order trees ($90{,}945$ total nodes) in \code{SUnitData.lean} and
-\code{SUnit2357Shard0..3.lean}, checks every \code{HitCert} witness, and executes a
-disjoint radical-pigeonhole enumeration confirming all three hit lists in
-Theorem~\ref{thm:quality}. The Python certificate generators in \code{anc\slsh lean\slsh certgen\slsh}
-are untrusted: their output enters Lean solely as concrete data structures whose soundness
-and completeness are proved inside Lean.
+Table~\ref{tab:witness} proves the lower bounds in Theorem~\ref{thm:main}.
+We make no minimality assertion about auxiliary primes. The proposition
+also explains a limitation. Each detecting modulus must encode every
+large prime power in a solution. A general estimate for the necessary
+size of such moduli cannot be inferred from the small examples.
 
-\subsection*{Code and verification archive}
-The complete Lean~4.35.0 development, certificate generators, axiom-audit logs, and
-standalone verification suite are archived at
-\href{https://doi.org/10.5281/zenodo.24885322}{doi:10.5281/\allowbreak zenodo.\allowbreak 24885322}
-and \url{https://github.com/tommac/abc-formalization-lean}.
+
+\section{Two certificates for the same finite list}\label{sec:trees}
+\subsection{Role vectors}
+A prime of the support occurs in at most one term. Give it role $0,1,2$
+according as this term is $A,B,C$, or role $3$ if absent. Exponents start
+in $1+\mathbb N$ for the first three roles and at exactly zero for the
+last role. We include zero in $\mathbb N$. The Lean theorem \code{decomp}
+gives such a representation using pairwise coprimality and the support
+condition alone. This last point is important for \eqref{eq:detect}.
+
+A node of a tree constrains each exponent either to an exact value or to
+$b+s\mathbb N$ with $s>0$. A peel splits off $b$ and leaves
+$b+s+s\mathbb N$. A split of degree $d>0$ replaces the progression by
+the $d$ progressions $b+js+ds\mathbb N$, $0\le j<d$. Both operations
+preserve coverage. To close a branch modulo $m$, verify
+\[
+                   p^{b+s}\equiv p^b\pmod m
+\]
+for each progression. Multiplication by $p^s$ propagates this identity
+inductively, including for $p\mid m$. The three terms thus have fixed
+residues, so a failed congruence rules out the whole branch.
+
+\subsection{Two different conclusions}
+In the original checker \code{check}, a fully specified triple need only
+be on the list if it is ordered and satisfies the equation. An order test
+can also close a node. For instance, if $C$ is exact, replace each
+progression exponent in the summands by $\min(b,20)$. If the resulting
+lower bounds already sum to more than $C$, the node contains no solution.
+The other tests use $A+B$ exact and too small, or $B$ exact and smaller
+than every possible $A$. None of these three tests suffices to refute a
+congruence.
+
+The new checker \code{detect} rejects all order leaves. Each modular
+refutation requires the additional check $m\mid M$. Each surviving exact
+leaf must satisfy the actual equation, with no ordering restriction. The
+proof of \code{detect\us sound} is induction on the recursion depth. At a
+refutation, reduce the assumed congruence modulo $m$ and substitute the
+three fixed residues. At a split or peel, pass to the child containing the
+given exponent vector. At an exact leaf use the checked equality. Zero
+depth returns false. The generator is free to fail to find a tree. Its
+choice of auxiliary moduli and its termination play no role in soundness.
+
+\begin{table}[h]
+\centering
+\caption{Tree certificates. The last row proves a stronger assertion and
+uses all ordered roles. The node counts include internal nodes.}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Goal & Support & Roots & Nodes & Canonical solutions & Hits\\
+\midrule
+List & $\{2,3\}$ &16&47&4&1\\
+List & $\{2,3,5\}$ &64&3,265&17&4\\
+List & $S_4$ &256&87,633&63&17\\
+Detection & $S_4$ &256&105,724&63&17\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Concrete verification}
+For $S_4$, the detection trees have 33,539 splits, 1,316 peels, 70,744
+refutations and 125 equality leaves. Their maximum depth is 60. The four
+\code{DetectionShard} files prove the Boolean checks by \code{decide +kernel}
+at depth budget 62. The proof \code{detects2357} combines them with
+\code{decomp} and \code{detect\us sound}. In both checkers the routine
+\code{powModAux} uses binary squaring. At zero fuel it returns
+$(p^e)\bmod m$ by direct evaluation. Thus the initial fuel 64 controls
+performance, and \code{powModAux\us eq} proves correctness for every fuel
+and exponent. In particular a 64-bit exponent can reach zero fuel only
+with residual exponent zero.
+
+The original \code{S2357\us iff} separately proves both membership directions
+for the explicit 125-entry ordered list. The new formal theorem
+\code{extended2357\us iff} states, for \emph{every} set $T$ of natural numbers
+with
+\[
+       p\equiv1\pmod{M_4}\quad(p\in T),\qquad
+       p\equiv1\pmod q\quad(q,p\in T,\ q<p),
+\]
+that the ordered solution list over $S_4\cup T$ is the very same list.
+The proof takes the least new prime divisor of $abc$ if one exists.
+Only prime elements of $T$ affect support. The argument specializes
+Lemma~\ref{lem:transfer} to trivial subgroups.
+
+The Lean theorem \code{exists\us infinite2357} also proves existence.
+For every cutoff $B$, some infinite set $T$ of primes above $\max(B,7)$
+gives this exact classification. In \code{infinite\us chain}, start at
+$n=\max(B,7)$ and choose a prime $p>n$ with
+$p\equiv1\pmod{M_4\cdot n!}$ using Mathlib's cyclotomic proof of
+\code{Nat.exists\us prime\us gt\us modEq\us one}. Replace $n$ by $p$
+and repeat. Every preceding prime divides $n!$. The range of the
+strictly increasing sequence of chosen primes is the required set.
+
+Appendix~\ref{app:calc} gives a second calculation by successive finite
+partitions, including its entire modulus schedule. It verifies detection
+for both $S_4$ and $S_5$ and finishes the computational part of
+Theorem~\ref{thm:main}. The example $S_5$ uses ordinary integer arithmetic
+in Python. We have no Lean certificate for that case.
+
+\section{Primes avoiding a finite set of ratios}\label{sec:density}
+We prove Theorem~\ref{thm:many}. This section and the next are independent
+of the proof assistant. Let $M=M_i$, $S=S_i$, $A=v_2(M)$, $d=2^A$
+and $D=d/2$. In this section use $a,b,c$ for the entries of a canonical
+solution. Form the multiset $\mathcal R$ of positive rationals
+$c/a,c/b,b/a$ from the list, omitting $1$ and retaining repetitions.
+For $r>1$ rational let $h(r)$ be the largest $h$ for which $r$ is a
+$2^h$-th power in $\Q$. Put $W=\sum_{r\in\mathcal R}2^{h(r)}$.
+
+\begin{table}[h]
+\centering
+\caption{Weights for the field degree estimates. For $r=u/v$ in lowest
+terms, iterating exact square roots of $uv$ computes $h(r)$.}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Support & $A$ & $h=0$ & $h=1$ & $h=2$ & $W$ & $2^{A-3}$\\
+\midrule
+$S_4$ &11&159&25&4&225&256\\
+$S_5$ &15&509&56&4&637&4,096\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These counts are reproducible from the two CSV lists using
+\code{ratio\us weights.py}. There are no higher values of $h$. In particular
+$W<2^{A-3}$ in both cases. The proof below works for any finite starting
+list with a detecting modulus, $A\ge3$ and this inequality. One can enlarge the
+power of two in the modulus for that purpose, since a multiple still
+detects equality.
+
+\begin{lemma}\label{lem:cheb}
+There is a set $\mathcal P$ of primes of relative density at least
+\[
+                 \frac{1/2-W/2^{A-2}}{\varphi(M)}>0
+\]
+such that $p\equiv1\pmod M$, $v_2(p-1)=A$ and
+$H_p=(\FF_p^\times)^d$ misses all three residues in \eqref{eq:forbid}.
+\end{lemma}
+\begin{proof}
+Write $\mu_m$ for the $m$-th roots of unity. Put
+\[
+ F=\Q(\mu_M),\qquad F'=F(\mu_{2^{A+1}}),\qquad
+ E_r=F(r^{1/D}), \qquad K=F'\prod_{r\in\mathcal R} E_r ,
+\]
+where the last expression is a compositum. All these fields are Galois
+over $\Q$ since $\mu_D\subset F$. Also $[F':F]=2$.
+
+Write $r=s^{2^h}$ with $s>0$ a rational nonsquare. The positive root
+$\alpha=r^{1/D}$ satisfies $\alpha^{2^{A-1-h}}=s$.
+The action $\sigma\mapsto \sigma(\alpha)/\alpha$ embeds
+$\operatorname{Gal}(E_r/F)$ in $\mu_{2^{A-1-h}}$. Its order $e$ is a power
+of two and $\alpha^e\in F$. If $e<2^{A-2-h}$, then $s^{1/4}\in F$.
+This is impossible. Some prime has odd valuation on $s$, so the ramification
+index above it in $\Q(s^{1/4})$ is divisible by four. The extension
+therefore has degree four. Its real embedding misses the nonreal roots of
+$X^4-s$, so it is not normal, whereas every subfield of the abelian
+extension $F/\Q$ is normal. This proves $e\ge2^{A-2-h}$.
+
+Among elements of $\operatorname{Gal}(K/F)$, exclude those fixing
+$F'$ pointwise or any $E_r$ pointwise. The excluded fraction is at most
+$1/2+W/2^{A-2}$ by the union bound. The remaining elements form a union
+of conjugacy classes in $\operatorname{Gal}(K/\Q)$ since all the defining
+subfields are normal over $\Q$. Apply the Chebotarev density theorem
+\cite{Chebotarev} to this union and discard primes in $S$, ramified primes
+and primes dividing $M$. This gives $\mathcal P$ with the stated density.
+
+Such a prime splits completely in $F$ but does not split completely in
+$F'$, giving the two conditions on $p-1$. Each $r$ fails to be a $D$-th
+power modulo $p$. Indeed one root would give all the roots modulo $p$
+since $\mu_D$ is present, and Frobenius would act trivially on $E_r$.
+Here the reduced roots are distinct since $p\nmid D$ and $r$ is a unit.
+Both $c/a$ and $c/b$ are thus excluded from $H_p$. Since $-1$ is a
+$D$-th power but is not a $d$-th power, $-b/a\in H_p$ for $b>a$ would
+make $b/a$ a $D$-th power. For $a=b$ the forbidden residue is $-1$ itself.
+\end{proof}
+
+With this choice of primes, condition \eqref{eq:edges} now gives preservation
+by Lemma~\ref{lem:transfer}. It remains to count the tuples.
+
+
+\section{Counting extensions}\label{sec:count}
+For $\mathcal B\subset\mathcal P\cap[1,X]$ of size $n$, let
+$\mathcal B_p=\{q\in\mathcal B:q\bmod p\in H_p\}$.
+In particular $p\notin\mathcal B_p$.
+
+\begin{lemma}\label{lem:row}
+If $0<\eta<1$ and $\eta n\ge 2$, then
+\[
+ \#\{p\in\mathcal B:\,||\mathcal B_p|-n/d|>\eta n/d\}
+         \ll_d X^2/(\eta^4 n^2).
+\]
+\end{lemma}
+\begin{proof}
+For each $p$ choose a character $\chi_p$ of order $d$ modulo $p$.
+Extend every character by zero at multiples of its modulus.
+Character orthogonality on $\FF_p^\times$ gives
+\[
+          d|\mathcal B_p|=n-1+
+                \sum_{j=1}^{d-1}\sum_{q\in\mathcal B}\chi_p^j(q).
+\]
+Thus every exceptional $p$ gives a nonprincipal character sum of
+magnitude at least $\eta n/(2d)$.
+
+For completeness we give the needed large sieve estimate. For
+$m\le X^2$ let $a_m$ count ordered pairs from $\mathcal B$ with
+product $m$. Unique factorization gives $\sum_m a_m^2\le 2n^2$.
+Writing $U(t)=\sum_m a_m\exp(2\pi i mt)$, we have
+\begin{align*}
+ \sum_{p\le X}\ \sum_{\substack{\chi\bmod p\\ \chi\ne\chi_0}}
+   \left|\sum_{q\in\mathcal B}\chi(q)\right|^4
+ &=\sum_{p\le X}\ \sum_{\substack{\chi\bmod p\\ \chi\ne\chi_0}}
+          \left|\sum_m a_m\chi(m)\right|^2\\
+ &\le\sum_{p\le X}\frac{p-1}{p}
+              \sum_{b=1}^{p-1}|U(b/p)|^2
+ \ll X^2 n^2 .
+\end{align*}
+For the first inequality, the Gauss sum of a nonprincipal character
+modulo $p$ has magnitude $\sqrt p$. Expand
+$\sum_b\overline\chi(b)U(b/p)$, then apply orthogonality after including
+the principal character in the sum of squares. For the second, the
+fractions $b/p$ have circular spacing at least $X^{-2}$. On the disjoint
+intervals $I$ of length $X^{-2}$ centered at those points $x$,
+\[
+ |U(x)|^2\le X^2\int_I |U|^2+2\int_I |U U'|.
+\]
+Sum and use Parseval together with $\|U'\|_2\le2\pi X^2\|U\|_2$.
+The asserted bound follows by the fourth moment inequality.
+\end{proof}
+
+\begin{proof}[Proof of the counting assertion of Theorem~\ref{thm:many}]
+Let $T_t(\mathcal B)$ count the ordered tuples of length $t$ satisfying
+\eqref{eq:edges}. Put $D_t=d^{-t(t-1)/2}$ and take $\eta=(\log X)^{-3}$.
+For $1\le t\le k$ use the size cutoffs
+\[
+        n_t=N((1-\eta)/d)^{k-t}.
+\]
+We estimate $T_t(\mathcal B)/(D_t n^t)$ uniformly for $n\ge n_t$.
+At $t=1$ this ratio is 1. For $t\ge2$ the exact recursion is
+\[
+                 T_t(\mathcal B)=\sum_{p\in\mathcal B}
+                                    T_{t-1}(\mathcal B_p).
+\]
+Except for a fraction $\rho_t\ll_d X^2/(\eta^4 n_t^3)$ of the rows,
+the next size is in $[(1-\eta)n/d,(1+\eta)n/d]$, so at least
+$n_{t-1}$. A bad row contributes at most $T_{t-1}(\mathcal B)$ by
+inclusion, and the latter also falls under the induction hypothesis.
+
+More precisely, let $L_t$ and $U_t$ denote the infimum and supremum of
+the normalized ratio in this range, using an upper bound $\rho_t$ for
+the bad fraction. Since $D_t=D_{t-1}d^{-(t-1)}$, we get
+\[
+\begin{split}
+ L_t&\ge L_{t-1}(1-\rho_t)(1-\eta)^{t-1},\\
+ U_t&\le U_{t-1}\big((1+\eta)^{t-1}+\rho_t d^{t-1}\big).
+\end{split}
+\]
+Here $N\sim\delta\pi(X)$, $n_t\gg N d^{t-k}$ uniformly, and
+$\eta n_1\to\infty$. In the stated range,
+\[
+ \sum_{t=2}^k \rho_t d^{t-1}
+   \ll_d \frac{X^2 d^{3k}}{\eta^4 N^3}\sum_{t=2}^k d^{-2t}
+   \ll_{d,\delta} X^{-3\epsilon}(\log X)^{15}=o(1).
+\]
+Also $k^2\eta=o(1)$. Iteration gives the formula. For growing $k$ we
+retain the actual $N$ inside the power. For fixed $k$ divide by the
+number of ordered distinct tuples of primes up to $X$ and use
+$N/\pi(X)\to\delta$.
+\end{proof}
+
+\begin{proof}[Proof of the infinite-set assertion]
+After any finite admissible ordered prefix, let $Q$ be the product of
+its primes. Restrict future choices to primes in $\mathcal P$ larger than
+all earlier ones and $1$ modulo $Q$. These have positive relative density.
+Indeed $K$ is unramified at the primes of the prefix by construction.
+The intersection of $K$ with $\Q(\mu_Q)$ is unramified at every finite
+prime, hence is $\Q$ by Minkowski's discriminant bound. The two Galois
+extensions are linearly disjoint, so Chebotarev applies to the same
+Frobenius conditions together with the identity on $\Q(\mu_Q)$.
+
+The counting proof applies to this restricted set with the prefix fixed.
+At step $j$ take $\epsilon_j\downarrow0$, $0<\epsilon_j<1/3$, and choose
+$X_j$ as large as necessary to obtain a block of
+$\lfloor(1/3-\epsilon_j)\log X_j/\log d\rfloor$ such primes satisfying
+\eqref{eq:edges} within the block. Append them in tuple order. The
+congruence modulo $Q$ supplies all edges across blocks. The resulting
+union satisfies \eqref{eq:limsup} along $X_j\to\infty$. Any hypothetical
+new solution uses finitely many primes, hence would already occur in a
+finite prefix, contrary to Lemma~\ref{lem:transfer}.
+\end{proof}
+
+\section{Unrestricted support and the remaining obstacle}\label{sec:quality}
+For a primitive positive triple put $R=\rad(abc)$ and
+$\qual(a,b,c)=\log c/\log R$. The $abc$ conjecture of Masser and
+Oesterl\'e~\cite{Masser,Oesterle} asks for finiteness of $R^{1+\varepsilon}<c$
+for every fixed $\varepsilon>0$. An explicit exhaustive list at a given
+$\varepsilon$ would imply finiteness there. Finiteness alone supplies
+no list. Theorem~\ref{thm:many} restricts allowed primes in a way that
+prevents every new solution. It supplies no height bound when those
+conditions on the prime divisors are dropped.
+
+\subsection{A necessary condition for an infinite family of exceptions}
+There is an instructive unconditional restriction on the repetitions
+outside any \emph{fixed finite} set of primes $S$. Write $n=abc$,
+$n_S=\prod_{p\in S}p^{v_p(n)}$ and $n'=n/n_S$.
+For every $\eta>0$, apart from finitely many primitive triples,
+\begin{equation}\label{eq:subspace}
+             n_S\le ab\,c^\eta,\qquad
+             R\ \ge\ \frac{c^{1-\eta}}{n'/\rad(n')}.
+\end{equation}
+This is a direct application of the $p$-adic Subspace Theorem
+\cite{Subspace}. At infinity take the forms $X,Y$. For each $p\in S$ take
+two distinct forms from $X,Y,X+Y$, including the one divisible by $p$
+if there is one. Each pair is independent. On the primitive vector
+$(a,b)$ the product of the absolute values of these forms over all
+places under consideration is $ab/n_S$. There are finitely many choices
+of forms. If $n_S>ab\,c^\eta$, the product is below
+$\max(a,b)^{-\eta}$. The theorem puts these vectors in a finite union
+of rational lines, each with at most one primitive positive vector.
+Now $n'\ge c^{1-\eta}$ and $R\ge\rad(n')$, proving \eqref{eq:subspace}.
+
+Thus if $R<c^{1/(1+\varepsilon)}$ infinitely often, then for each fixed
+$S$ and each $0<\eta<\varepsilon/(1+\varepsilon)$, all but finitely many
+such exceptions must satisfy
+\[
+        \prod_{\substack{p\notin S\\ p\mid abc}}p^{v_p(abc)-1}
+                   >c^{\varepsilon/(1+\varepsilon)-\eta}.
+\]
+In particular $abc$ holds along families where the product on the left
+is $c^{o(1)}$ for some fixed $S$. One cannot take $S$ to be the primes of
+the current triple in the Subspace Theorem. Its exceptional lines depend
+on $S$. Nor would a universal $c^{o(1)}$ bound on this product be true.
+For example $a=1,b=p^2,c=p^2+1$ with $p$ a growing prime already gives
+a factor $p$ outside $S$. It is the joint restriction on repetition
+and on $ab/n_S$ that remains difficult.
+
+\subsection{A different route using a recent height bound}
+There is a useful comparison for \emph{any} fixed finite starting set $S$.
+It uses an external estimate and gives a stronger proportion in a smaller
+range of $k$. It does not give explicit moduli. We state the input
+separately because it comes from a recent preprint.
+
+\begin{proposition}\label{prop:pasten}
+Assume the height estimate stated by Pasten \cite[Theorem~1.1]{Pasten},
+namely that for some absolute $\kappa>0$ and all but finitely many
+primitive positive triples,
+\begin{equation}\label{eq:past}
+                  \log c\le R^{\kappa/\log\log R}.
+\end{equation}
+Fix a finite set $S$ of primes. For $1\le k=o(\sqrt{\log\log X})$, the
+proportion of ordered distinct $k$-tuples of primes up to $X$ outside
+$S$ that change $\Sol(S)$ is at most $X^{-1+o(1)}$.
+\end{proposition}
+\begin{proof}
+Write $s=|S|$ and let $N_0$ count available primes. Every new solution
+has $R\le X^k\prod_{p\in S}p$. By \eqref{eq:past}, each prime exponent is
+bounded by some $B$ with
+\[
+           \log(2+B)\ll_S k\log X/\log\log X .
+\]
+Indeed the exponent is at most $\log c/\log 2$, and $u/\log u$ is
+increasing for $u>e$. Bounded radicals give finitely many triples by
+the classical $S$-unit theorem, and the finite exceptions may be absorbed.
+
+Mark a tuple prime used by the solution. There are at most $k$ choices
+of its position. Choose all other entries in at most $N_0^{k-1}$ ways.
+Assign to each of the $s+k-1$ known primes either absence or one term
+with an exponent at most $B$. Choose one of three locations for the
+marked prime. The two terms without it are now fixed, so addition or
+subtraction determines the remaining term. Dividing out its known
+factor leaves a positive power of the marked prime. This determines
+that prime uniquely whenever the assignment is valid. The number of
+bad tuples is therefore at most
+\[
+             3kN_0^{k-1}(1+3B)^{s+k-1}.
+\]
+The final factor is $X^{o(1)}$ in the indicated range. The total tuple
+count is $(1+o(1))N_0^k$ and $N_0\sim X/\log X$.
+\end{proof}
+
+For fixed $k$ this counting proof only needs $\log c\ll_\eta R^\eta$
+for every $\eta>0$, an estimate also proposed by Zhang~\cite{Zhang}. Already for $k=1,2$ the published $S$-unit height
+bound of Gy\H{o}ry~\cite[Theorem~1]{Gyory} suffices. Over $\Q$ apply it
+to $a/c+b/c=1$ with the archimedean place included. The third largest
+finite prime is bounded in terms of $S$ (or replaced by $1$), and the
+regulator is $\prod_{p\in S\cup\{p_i\}}\log p$. This gives
+$\log c\ll_S(\log X)^k\log\log X$. In particular, iterating the
+$k=1$ case already gives an infinite preserving extension for any fixed
+finite $S$, since at each stage there are infinitely many choices.
+This observation gives no uniform growth estimate as $S$ changes.
+Theorem~\ref{thm:many} gives explicit sufficient residue conditions
+and reaches $k$ of order $\log X$ without \eqref{eq:past}.
+Neither approach rules out a sparse sequence of exceptional supports.
+Even \eqref{eq:past} would have to be strengthened from a bound on
+$\log\log c$ to one on $\log c$ of size $(1+o(1))\log R$ to prove $abc$.
+
+
+\subsection{The finite search}
+Let $1\le a\le b$, $a+b=c\le X$, $\gcd(a,b)=1$, and take integers $X,p,q$ with $0<q\le p$.
+Then $\qual(a,b,c)>p/q$ is exactly $R^p<c^q$. This excludes $a=b=1$,
+the only primitive equal pair. Order the three individual radicals as
+$r\le s\le t$. Since $R=rst$, we have $(rs)^3\le R^2$ and $rs^2\le R$.
+Write $u<v$ for the two numbers with radicals $r,s$ in either order.
+Then $c=u+v$ or $c=v$, so $c<2v$ and
+\[
+   rs\le B=\lfloor(X^{2q}-1)^{1/(3p)}\rfloor,\qquad
+   (rs)^{3p}<(2v)^{2q},\qquad (rs^2)^p<(2v)^q.
+\]
+The first two inequalities underlie the Lean enumeration. The last,
+a stronger test in the spirit of Palenstijn~\cite[\S7.3]{Palenstijn},
+is also counted in the independent computation. If $q>p$ the pair
+argument as stated fails. For example $(1,1,2)$ passes $p=3,q=4$
+with $X=2,B=1$ and has no distinct pair of product at most $B$.
+
+\begin{table}[h]
+\centering
+\caption{Unrestricted support up to the inclusive bound $X$. The middle
+counts are candidate pairs, before testing their completions. The stronger
+column adds the last test. All counts are cardinalities.}\label{tab:counts}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p/q$ & $X$ & $\lfloor X^2/4\rfloor$ & $B$ & Pairs & Stronger & Hits\\
+\midrule
+$7/5$ & $10^5$ & $2.5\cdot10^9$ &240 &11,995 &6,122 &6\\
+$3/2$ & $10^6$ & $2.5\cdot10^{11}$ &464 &46,826 &22,484 &2\\
+$8/5$ & $10^7$ & $2.5\cdot10^{13}$ &825 &159,611 &74,764 &1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The canonical count is $\sum_{c=2}^X\lfloor c/2\rfloor$, before coprimality.
+Following the radical searches of Nitaj~\cite{Nitaj} and Palenstijn, the verifier groups numbers by radical, tests coprime bucket pairs,
+then considers $u+v$ and $v-u$. It can recompute a lower bound for
+the radical of the completion by stopping trial division early. Its
+25-bit routine for a ceiling root returns at most $2^{25}$. For the
+height arguments $w$ used here, $1\le w\le2X\le2\cdot10^7$ and
+$\lceil w^{q/p}\rceil\le w$. More generally the code explicitly checks
+$w^q\le t^p$ before using a proposed bound $t$. This is the direction
+needed to exclude a candidate. An undersized proposal cannot certify
+the exclusion. The check on each of eight shards proves coverage, and
+B\'ezout and prime-power witnesses independently prove membership of
+the listed hits.
+
+\begin{theorem}\label{thm:bounded}
+For each row of Table~\ref{tab:counts}, the canonical solutions with
+$\qual>p/q$ and $c\le X$ are exactly the triples indicated in
+Table~\ref{tab:hits}. Reversing the summands gives the other ordered
+solutions. In particular, Reyssat's triple is the unique canonical
+solution of quality greater than $8/5$ through $10^7$.
+\end{theorem}
+\begin{table}[h]
+\centering
+\caption{The seven distinct triples. A mark denotes a strict threshold
+with the height bound from the corresponding row of Table~\ref{tab:counts}.}\label{tab:hits}
+\small
+\begin{tabular}{@{}rrrrccc@{}}
+\toprule
+$a$&$b$&$c$&$R$&$7/5$&$3/2$&$8/5$\\
+\midrule
+3&125&128&30&$\bullet$&&\\
+1&2,400&2,401&210&$\bullet$&&\\
+1&4,374&4,375&210&$\bullet$&$\bullet$&\\
+37&32,768&32,805&1,110&$\bullet$&&\\
+343&59,049&59,392&1,218&$\bullet$&$\bullet$&\\
+7,168&78,125&85,293&2,730&$\bullet$&&\\
+2&6,436,341&6,436,343&15,042&&&$\bullet$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These numerical ranges were exceeded in earlier searches. Palenstijn
+\cite[Chapter~7, pp.~93--94]{Palenstijn} reports Demeyer's search at
+quality at least $1.4$ through $2^{67}$ and the ABC@home enumeration
+below $10^{18}$. The formal contribution is the proof of coverage and
+the converse for these three finite ranges. A ratio of candidate counts
+does not measure elapsed time.
+
+
+\appendix
+\section{Finite partitions and the two moduli}\label{app:calc}
+The computation below proves \eqref{eq:detect} by finite exhaustion
+of exponent classes. It needs no bound on the exponents and no
+classification as input.
+
+\subsection*{The invariant}
+For each role vector keep a set of exponent representatives $e_p$,
+one per coordinate in each state. A threshold $K_p$ and a period $L$
+describe the represented set. A coordinate $e_p<K_p$ is exact. Otherwise
+$K_p\le e_p<K_p+L$ and it represents $e_p+L\mathbb N$. Initially $K_p=L=1$
+for every $p$, with $e_p=0$ for an absent prime and $1$ otherwise.
+Discard one vector from each two-element orbit of summand interchange,
+retaining the lexicographically smaller vector in role order
+$A,B,C,\mathrm{absent}$. This gives $(4^i+2^i)/2$ initial states for $S_i$.
+
+At a step take a group of prime powers and write $m$ for its least
+common multiple. Raise $K_p$ to $H_p=\max(K_p,v_p(m))$, where here
+$H_p$ denotes an integer threshold. Increase $L$ to $D$, the least
+common multiple of $L$ and all orders of $p$ modulo the prime powers
+in the group coprime to $p$, for $p\in S_i$. For each old state leave
+exact coordinates fixed and replace every other coordinate by all
+\[
+                    e_p+jL < H_p+D,\qquad j\ge0.
+\]
+Below $H_p$ these are exact, and the remaining values cover exactly
+one period in the old progression. Thus their product partitions the
+old state. Verify $p^{H_p+D}\equiv p^{H_p}\pmod m$ for each $p$.
+The truth of $A+B\equiv C\pmod m$ is now constant on each new state.
+Retain exactly the passing states and replace $(K,L)$ by $(H,D)$.
+
+Induction proves that the survivors satisfy precisely all processed
+congruences. The final check requires every remaining coordinate to be
+exact and evaluates every surviving triple over the integers. In both
+runs all these equalities hold. Conversely every true equality must
+have survived. This proves detection for the least common multiple of
+the processed moduli. Reordering the two summands numerically gives the
+canonical lists.
+
+\subsection*{Schedules}
+For $S_4$ use each entry as a separate step, in the displayed order.
+\begin{gather*}
+ 2,3,4,5,16,13,7,9,37,19,27,73,17,64,11,25,31,241,29,43,49,\\
+ 109,271,243,163,487,3889,6561,17497,101,751,3125,343,197,1373,16807,97,2048.
+\end{gather*}
+For $S_5$ use Table~\ref{tab:mods}. Define $M_5$ as the least common
+multiple of every integer in its two group columns. The final periods
+are $1\,680\,315\,840\,000$ and $1\,968\,120\,337\,075\,200\,000$
+respectively. The final thresholds are the valuation vectors of
+Theorem~\ref{thm:main}. The two runs test 178,510 and 4,458,553
+refinements. The surviving counts are 63 and 190. The change in
+state count need not be monotone, since each step can split old states.
+
+\begin{table}[ht]
+\centering
+\caption{The $S_5$ calculation. Read down the left half first. Each row
+gives one group and the number of surviving states after that step.}\label{tab:mods}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rlr@{\qquad}rlr@{}}
+\toprule
+Step&Group&Left&Step&Group&Left\\
+\midrule
+1&2&392&18&23,67,89,121,199,331,353,397&253\\
+2&3,4&2586&19&125,101,151,401&249\\
+3&16,5&8048&20&343,197,491,883&212\\
+4&13,7,9&4023&21&4096,15361,25601&220\\
+5&37,19,27&1004&22&2187,1459,2917&220\\
+6&73,32&847&23&1331,727,1453,2179&208\\
+7&17,64&1342&24&625,251,751&202\\
+8&11,25,31,41,61,241&256&25&2401,1373,7547&202\\
+9&29,43,49,71,337&226&26&8192,18433&209\\
+10&109,81,271&248&27&6561,17497,21871&208\\
+11&163,243,811&238&28&14641,2663,15973&208\\
+12&487,3889,729&226&29&3125,11251,13751&208\\
+13&97,128,673&218&30&16807,14407,28813&204\\
+14&193,256,449,577&206&31&16384,12289,61441&191\\
+15&512,641,1153&237&32&161051&191\\
+16&1024,257,769&198&33&15625,37501&191\\
+17&2048,10753,17921&253&34&32768,40961&190\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal statements around \texorpdfstring{$abc$}{abc}}\label{app:abc}
+The retained benchmark results separate three issues. Fix the set
+$\mathcal T$ of all primitive positive ordered triples $a+b=c$, and
+write $E(\varepsilon)=\{(a,b,c)\in\mathcal T:R^{1+\varepsilon}<c\}$.
+
+\begin{proposition}[Equivalent formulations]
+For every real $\varepsilon$ the set $E(\varepsilon)$ is precisely
+the set of triples in $\mathcal T$ with $\qual>1+\varepsilon$.
+Finiteness for every $\varepsilon>0$ is equivalent to the assertion that
+for every $\varepsilon>0$ there is a constant $K$ such that
+$c<KR^{1+\varepsilon}$ on $\mathcal T$.
+\end{proposition}
+\begin{proof}
+Since $R\ge2$, taking logarithms gives the first assertion. For the
+constant bound take $K=2+\sum_{t\in E(\varepsilon)}t_3$.
+In the converse direction apply the constant bound at $\varepsilon/2$,
+enlarging $K$ to at least one. On $E(\varepsilon)$ we obtain
+$R^{\varepsilon/2}<K$, hence $c<K^{2+2/\varepsilon}$. This puts all
+three coordinates in a finite box. The quantification over positive
+parameters is used in this direction.
+\end{proof}
+
+\begin{proposition}[The endpoint]
+For every $\varepsilon\le0$ the set $E(\varepsilon)$ is infinite and
+the ratio $c/R^{1+\varepsilon}$ is unbounded.
+\end{proposition}
+\begin{proof}
+Let $c_n=3^{2^n}$ for $n\ge1$. By $c_1-1=8$ and
+$c_{n+1}-1=(c_n-1)(c_n+1)$, we have $2^{n+2}\mid c_n-1$.
+For $(1,c_n-1,c_n)$ this gives $2^{n+1}R\le3(c_n-1)<3c_n$.
+The conclusion follows as $c_n$ increases strictly.
+\end{proof}
+
+\begin{proposition}[Conditional consequences]
+If $E(1/3)$ is finite then $x^n+y^n=z^n$ has no positive integer
+solution for all sufficiently large $n$. Assuming $abc$, the largest
+prime factor $P(n!+1)$ eventually exceeds $\kappa n\log n$ for every
+$\kappa<1/(2\log 2)$. In particular $P(n!+1)/n\to\infty$.
+If one also supplies the analytic estimate
+$\log(m\#)\le(1+\theta)m$ eventually for every $\theta>0$, the
+same conclusion about $\kappa n\log n$ holds for every $\kappa<1$.
+\end{proposition}
+\begin{proof}
+For Fermat's equation, $g=\gcd(x,y)$ satisfies $g^n\mid z^n$ and
+hence $g\mid z$ by valuations. Divide through to assume primitivity.
+Then $R=\rad(x^ny^nz^n)\le xyz<z^3$. For $n\ge4$ we have
+$R^{4/3}<z^n$, while $z^n\ge2^n$ escapes every finite list.
+
+For the factorial assertion set $P=P(n!+1)>n$ and $m\#=\prod_{p\le m}p$.
+The triple $(1,n!,n!+1)$ has radical at most $P\#$. For $0<\eta<1$
+the factors above $\lfloor\eta n/2\rfloor$ give
+$\log(n!)\ge (1-\eta)n\log n$ eventually. Thus for fixed $\varepsilon>0$
+\[
+ (1-\eta)n\log n\le\log K_\varepsilon+(1+\varepsilon)\log(P\#).
+\]
+Use $P\#\le4^P$ for the first coefficient range and the extra estimate
+for the second, then let the small parameters tend to zero.
+\end{proof}
+
+The latter estimate follows classically from the prime number theorem.
+The corresponding Lean declaration takes it as an explicit hypothesis.
+The factorial implication is due to Murty and Wong~\cite{MurtyWong},
+as recorded also by Lai~\cite[p.~391]{Lai}. The result gives no
+optimality assertion for the coefficient one.
+
+\section{Verification and reproducibility}\label{app:verify}
+The companion package pins Lean~4.35.0~\cite{Lean4} and Mathlib~\cite{Mathlib} at revision
+\code{56a005855ea1}. The dependency revisions and per-file hashes
+appear in \code{evidence/replay.txt}. The source tree contains 28
+project modules. The recorded run compiled 20 of them from source,
+including all seven new modules, the original fixed-support proofs,
+the quality checker and its final theorems. It imported eight compiled
+\code{QualityShard} modules from an earlier build after matching the
+source files, data, checker and dependency locks. These objects are an
+additional trust assumption for the recorded bounded-search run.
+The new detection and transfer proofs do not import those shards.
+The default replay script rebuilds every project module from source.
+The separate Lake build of \code{InfiniteSupport} also succeeded from
+source. The hosted TCB-2 checks target the independent Python calculations.
+
+A fresh \code{\#print axioms} audit matches 50 named declarations
+one for one and reports only subsets of \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. The audit records
+dependencies, without validating a cached object against its source.
+The file \code{types-and-lists.txt} gives the theorem types, 24 shard
+obligations and nine list definitions. The independent Python suite
+checks all 336 original trees (90,945 nodes), hit witnesses and the
+three pair enumerations. The finite partition calculation is separate.
+
+We compare text against three files at Formal Conjectures commit
+\code{ace03396d6d6}, including \code{MaxPrimeFac.lean}. The comparison
+checks definitions, converts the three benchmark theorem binders to
+global quantifiers, and matches the factorial conclusion under the
+local $abc$ hypothesis. The snapshots are hash-pinned, and the recorded
+comparison also checked their Git objects. This tests specified text
+after whitespace normalization. It does not establish semantic identity
+across Mathlib versions. The upstream files are reference data only, stored with a \code{.txt}
+suffix to distinguish their benchmark placeholders from the project proofs.
+
+\subsection*{Scope and provenance}
+This article revises \cite{Original}. The earlier archive identifies the
+baseline only. The source, computations and logs for this version are in the
+\href{https://github.com/tommac/abc-formalization-lean}{companion repository}
+at the commit identified in the article's verification record. AI assistance was used in developing the arguments,
+generating code and preparing the text. The density and counting
+arguments, the valuation obstruction, the five-prime calculation and
+the application of the Subspace Theorem are outside the Lean formalization.
+
 
 \begin{thebibliography}{99}
-
-\bibitem{BaekLee}
-J.~Baek and S.~Lee, Formalizing Mason--Stothers theorem and its corollaries in
-Lean~4, preprint, \href{https://arxiv.org/abs/2408.15180}{arXiv:2408.15180},
-2024.
-
-\bibitem{BrennerFoster}
-J.~L. Brenner and L.~L. Foster, Exponential Diophantine equations,
+\raggedright
+\fontsize{8.6}{10.25}\selectfont
+\bibitem{Best}
+A.~J. Best et al., ``{Refined Selmer equations for the thrice-punctured line
+in depth two}'', \emph{Math. Comp.}, \href{https://doi.org/10.1090/mcom/3898}{doi:10.1090/mcom/3898},
+\href{https://arxiv.org/abs/2106.10145}{arXiv:2106.10145}.
+\bibitem{Subspace}
+Y.~Bilu, ``{The many faces of the Subspace Theorem (after Adamczewski,
+Bugeaud, Corvaja and Zannier)}'', S\'eminaire Bourbaki, Exp.~967,
+\emph{Ast\'erisque} \textbf{317} (2008), 1--38,
+\href{https://arxiv.org/abs/0907.2098}{arXiv:0907.2098}, Theorem~2.3.
+\bibitem{BrennerFoster}J.~L. Brenner and L.~L. Foster, ``{Exponential Diophantine equations}'',
 \emph{Pacific J. Math.} \textbf{101} (1982), no.~2, 263--301,
 \href{https://doi.org/10.2140/pjm.1982.101.263}{doi:10.2140/\allowbreak pjm.1982.101.263}.
-
-\bibitem{deWeger}
-B.~M.~M. de~Weger, Solving exponential Diophantine equations using lattice basis
-reduction algorithms, \emph{J. Number Theory} \textbf{26} (1987), no.~3,
+\bibitem{deWeger}B.~M.~M. de~Weger, ``{Solving exponential Diophantine equations using lattice basis
+reduction algorithms}'', \emph{J. Number Theory} \textbf{26} (1987), no.~3,
 325--367, \href{https://doi.org/10.1016/0022-314X(87)90088-6}{doi:10.1016/\allowbreak 0022-314X(87)\allowbreak 90088-6}.
-
-\bibitem{FormalConjecturesPaper}
-M.~Firsching, P.~Lezeau, S.~Mercuri, M.~Z. Horv\'ath, Y.~Dillies, C.~S\"onne,
-E.~Wieser, F.~Zhang, T.~Hubert, B.~Ag\"uera y~Arcas, and P.~Kohli, Formal
-Conjectures: An open and evolving benchmark for verified discovery in
-mathematics, preprint, \href{https://arxiv.org/abs/2605.13171}{arXiv:2605.13171},
-2026.
-
-\bibitem{GranvilleTucker}
-A.~Granville and T.~J. Tucker, It's as easy as $abc$, \emph{Notices Amer. Math.
-Soc.} \textbf{49} (2002), no.~10, 1224--1231.
-
-\bibitem{Lean4}
-L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language,
+\bibitem{Gyory}
+K.~Gy\H{o}ry, ``{Bounds for the solutions of $S$-unit equations and
+decomposable form equations II}'', \emph{Publ. Math. Debrecen},
+\href{https://doi.org/10.5486/PMD.2019.8557}{doi:10.5486/PMD.2019.8557},
+\href{https://arxiv.org/abs/1901.11289}{arXiv:1901.11289}.
+\bibitem{Lai}
+L.~Lai, ``{On the largest prime divisor of $n!+1$}'', \emph{Bull. Aust. Math.
+Soc.} \textbf{113} (2026), 390--403,
+\href{https://doi.org/10.1017/S0004972725100543}{doi:10.1017/S0004972725100543}.
+\bibitem{Lean4}L.~de~Moura and S.~Ullrich, ``{The Lean~4 theorem prover and programming language}'',
 in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci.,
-vol.~12699, Springer, 2021, pp.~625--635.
-
-\bibitem{Mason}
-R.~C. Mason, \emph{Diophantine Equations over Function Fields}, London Math.
-Soc. Lecture Note Ser., vol.~96, Cambridge Univ. Press, 1984.
-
-\bibitem{Masser}
-D.~W. Masser, Open problems, in \emph{Proceedings of the Symposium on Analytic
-Number Theory} (W.~W.~L. Chen, ed.), Imperial College, London, 1985, p.~25.
-
-\bibitem{Mathlib}
-The mathlib Community, The Lean mathematical library, in \emph{Proc. 9th ACM
+vol.~12699, Springer, 2021, pp.~625--635,
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+\bibitem{Original}
+T.~Maciejewski, ``{Equivalences, sharpness, and kernel-certified Diophantine
+searches around the $abc$ conjecture in Lean~4}'', certXiv 2612.00031, v2
+(2026). Baseline \href{https://github.com/tommac/abc-formalization-lean/tree/1b3228f5f3ebdcabf5f9c7586f4436cd8bb75547}{commit 1b3228f5f3eb},
+\href{https://doi.org/10.5281/zenodo.24885322}{doi:10.5281/zenodo.24885322}.
+\bibitem{Masser}D.~W. Masser, ``{Open problems, in Proceedings of the Symposium on Analytic Number Theory}'', W.~W.~L. Chen (ed.), Imperial College, London, 1985, p.~25.
+\bibitem{Mathlib}The mathlib Community, ``{The Lean mathematical library}'', in \emph{Proc. 9th ACM
 SIGPLAN Int. Conf. Certified Programs and Proofs (CPP 2020)}, ACM, 2020,
-pp.~367--381.
-
-\bibitem{MurtyWong}
-M.~R. Murty and S.~Wong, The $ABC$ conjecture and prime divisors of the Lucas
-and Lehmer sequences, in \emph{Number Theory for the Millennium, III} (Urbana,
+pp.~367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+\bibitem{Chebotarev}
+J.~S. Milne, \emph{Algebraic Number Theory, course notes v3.08} (2020), Theorem~8.31
+and Corollary~8.32, \href{https://www.jmilne.org/math/CourseNotes/ANT.pdf}{online notes}.
+\bibitem{MurtyWong}M.~R. Murty and S.~Wong, ``{The $ABC$ conjecture and prime divisors of the Lucas
+and Lehmer sequences}'', in \emph{Number Theory for the Millennium, III} (Urbana,
 IL, 2000), A~K Peters, Natick, MA, 2002, pp.~43--54.
-
-\bibitem{Nitaj}
-A.~Nitaj, La conjecture $abc$, \emph{Enseign. Math.~(2)} \textbf{42} (1996),
-no.~1--2, 3--24.
-
-\bibitem{Oesterle}
-J.~Oesterl\'e, Nouvelles approches du ``th\'eor\`eme'' de Fermat, S\'eminaire
+\bibitem{Nitaj}A.~Nitaj, ``{La conjecture $abc$}'', \emph{Enseign. Math.~(2)} \textbf{42} (1996),
+no.~1--2, 3--24, \href{https://doi.org/10.5169/seals-87869}{doi:10.5169/seals-87869}.
+\bibitem{Oesterle}J.~Oesterl\'e, ``{Nouvelles approches du «théorème» de Fermat}'', S\'eminaire
 Bourbaki, Vol.~1987/88, \emph{Ast\'erisque} No.~161--162 (1988), Exp.~No.~694,
 165--186.
-
-\bibitem{Overholt}
-M.~Overholt, The diophantine equation $n! + 1 = m^2$, \emph{Bull. London Math.
-Soc.} \textbf{25} (1993), no.~2, 104,
-\href{https://doi.org/10.1112/blms/25.2.104}{doi:10.1112/\allowbreak blms/\allowbreak 25.2.104}.
-
 \bibitem{Palenstijn}
-W.~J. Palenstijn, \emph{Radicals in Arithmetic}, Ph.D. thesis, Universiteit
-Leiden, 2014.
-
-\bibitem{Stothers}
-W.~W. Stothers, Polynomial identities and Hauptmoduln, \emph{Quart. J. Math.
-Oxford Ser.~(2)} \textbf{32} (1981), 349--370,
-\href{https://doi.org/10.1093/qmath/32.3.349}{doi:10.1093/\allowbreak qmath/\allowbreak 32.3.349}.
-
+W.~J. Palenstijn, \emph{Radicals in Arithmetic}, Ph.D. thesis, Leiden
+University, 2014, \href{https://hdl.handle.net/1887/25833}{hdl:1887/25833}.
+\bibitem{Pasten}
+H.~Pasten, ``{A bound related to the $abc$ conjecture}'', preprint (2026),
+\href{https://arxiv.org/abs/2612.02284v1}{arXiv:2612.02284v1}.
 \bibitem{vonKanelMatschke}
-R.~von K\"anel and B.~Matschke, Solving $S$-unit, Mordell, Thue, Thue--Mahler
+R.~von K\"anel and B.~Matschke, ``{Solving $S$-unit, Mordell, Thue, Thue--Mahler
 and generalized Ramanujan--Nagell equations via the Shimura--Taniyama
-conjecture, \emph{Mem. Amer. Math. Soc.} \textbf{286} (2023), no.~1419,
-\href{https://doi.org/10.1090/memo/1419}{doi:10.1090/\allowbreak memo/\allowbreak 1419}.
-
+conjecture}'', \emph{Mem. Amer. Math. Soc.} \textbf{286} (2023), no.~1419,
+\href{https://doi.org/10.1090/memo/1419}{doi:10.1090/memo/1419}.
+For the table see \href{https://arxiv.org/abs/1605.06079}{arXiv:1605.06079}, Theorem~A.
+\bibitem{Zhang}
+R.~Zhang, ``{A subexponential upper bound for $\log c$ in the $abc$
+conjecture}'', preprint (2026),
+\href{https://doi.org/10.5281/zenodo.24407807}{doi:10.5281/zenodo.24407807}.
 \end{thebibliography}
-
 \end{document}

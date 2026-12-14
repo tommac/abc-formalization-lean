@@ -75,7 +75,7 @@ def powModAux (m : ℕ) : ℕ → ℕ → ℕ → ℕ
         let half := powModAux m k ((p * p) % m) (e / 2)
         if e % 2 = 0 then half else (p * half) % m
 
-/-- Fast kernel-reducible `(p ^ e) % m` (never hits `fuel = 0` for `e < 2 ^ 64`). -/
+/-- Fast kernel-reducible `(p ^ e) % m` (any fallback has exponent zero for `e < 2 ^ 64`). -/
 def powMod (m p e : ℕ) : ℕ := powModAux m 64 p e
 
 theorem powModAux_eq (m : ℕ) : ∀ (k p e : ℕ), powModAux m k p e = (p ^ e) % m
